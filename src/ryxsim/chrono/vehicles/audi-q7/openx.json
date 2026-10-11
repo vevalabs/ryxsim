@@ -1,0 +1,48 @@
+{
+  "name": "Audi Q7",
+  "source": "m1_audi_q7_2015.glb",
+  "license": "MPL-2.0 AND CC-BY-4.0",
+  "copyrights": [
+    "(c) 2025 Dogan Ulus <dogan.ulus@bogazici.edu.tr>",
+    "(c) 2019 razor24 <https://sketchfab.com/razor24>, licensed under CC-BY-4.0"
+  ],
+  "bounding_box": {
+    "x": [
+      -2.5192,
+      2.5192
+    ],
+    "y": [
+      -1.1656,
+      1.1656
+    ],
+    "z": [
+      0.0,
+      1.7475
+    ]
+  },
+  "wheels": {
+    "0_0": [
+      1.5542,
+      0.3934,
+      0.8304
+    ],
+    "0_1": [
+      1.5542,
+      0.3934,
+      -0.8304
+    ],
+    "1_0": [
+      -1.4384,
+      0.3934,
+      0.8304
+    ],
+    "1_1": [
+      -1.4384,
+      0.3934,
+      -0.8304
+    ]
+  },
+  "wheel_radius": 0.3955,
+  "wheel_width": 0.2795,
+  "model": "m1_audi_q7_2015"
+}

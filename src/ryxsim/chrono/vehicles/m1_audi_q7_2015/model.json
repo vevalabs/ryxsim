@@ -1,0 +1,10 @@
+{
+  "name": "Audi Q7 (2015)",
+  "asset": "m1_audi_q7_2015",
+  "vehicle": "Vehicle.json",
+  "tire": "TMeasyTire.json",
+  "engine": "Engine.json",
+  "transmission": "Transmission.json",
+  "aerodynamics": { "cd": 0.325, "frontal_area": 2.86 },
+  "differentials": { "lock_central": true, "lock_axles": [ 0, 1 ] }
+}

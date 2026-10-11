@@ -15,13 +15,65 @@ AUDI = ("audi/json/audi_Vehicle.json", "audi/json/audi_EngineSimpleMap.json",
         "audi/json/audi_AutomaticTransmissionSimpleMap.json", "audi/json/audi_TMeasyTire.json")
 
 
-@pytest.mark.parametrize("vehicle", ["bmw", "uaz", "man5t", "man7t", "man10t"])
+@pytest.mark.parametrize("vehicle", ["bmw", "uaz", "man5t", "man7t", "man10t", "audi-q7", "mini-countryman"])
 def test_cli_drives_each_vehicle(small_scene, capsys, vehicle):
     from ryxsim.cli import main
 
     outdir, road_hash, _ = small_scene
     assert main(["--outdir", outdir, "drive", road_hash, "--vis", "none", "--t-end", "1", "--vehicle", vehicle]) == 0
     assert "stopped at t=1.0s" in capsys.readouterr().out
+
+
+def test_openx_vehicle_credits_its_model(small_scene, capsys):
+    from ryxsim.cli import main
+
+    outdir, road_hash, _ = small_scene
+    assert main(["--outdir", outdir, "drive", road_hash, "--vis", "none", "--t-end", "0.1",
+                 "--vehicle", "audi-q7"]) == 0
+    assert "razor24" in capsys.readouterr().out
+
+
+def test_openx_vehicle_needs_vsg(small_scene):
+    from ryxsim.cli import main
+
+    outdir, road_hash, _ = small_scene
+    with pytest.raises(SystemExit, match="Irrlicht cannot read"):
+        main(["--outdir", outdir, "drive", road_hash, "--vis", "irr", "--vehicle", "mini-countryman"])
+
+
+def test_openx_wheels_are_on_the_spindles(small_scene):
+    from ryxsim.chrono.sim import DriveSim
+
+    sim = DriveSim(small_scene[2], "mini-countryman", furniture=False)
+    chassis = sim.vehicle.GetChassisBody().GetFrameRefToAbs()
+    for axle in sim.vehicle.GetAxles():
+        for wheel in axle.GetWheels():
+            spindle = wheel.GetSpindle()
+            hub = spindle.GetFrameRefToAbs().TransformPointLocalToParent(
+                spindle.GetVisualModel().GetShapeFrame(0).GetPos())
+            off = chassis.TransformPointParentToLocal(hub) - chassis.TransformPointParentToLocal(spindle.GetPos())
+            assert abs(off.x) < 1e-6 and abs(off.z) < 1e-6 and abs(off.y) < 0.05   # on the axle, at the model's track
+    box = sim.body_box
+    assert 4.0 < box.max.x - box.min.x < 4.5 and 1.4 < box.max.z - box.min.z < 1.7
+
+
+def test_audi_q7_is_its_calibrated_model(small_scene):
+    from ryxsim.chrono.sim import DriveSim, veh
+
+    data = veh.GetVehicleDataPath()
+    sim = DriveSim(small_scene[2], "audi-q7", furniture=False)
+    assert abs(sim.vehicle.GetMass() - 2135) < 1                       # Audi's unladen mass, driver included
+    assert sim.vehicle.GetDriveline().GetNumDrivenAxles() == 2
+    assert veh.GetVehicleDataPath() == data                            # restored for the other vehicles
+    DriveSim(small_scene[2], "sedan", furniture=False)
+
+
+def test_mini_countryman_is_its_calibrated_model(small_scene):
+    from ryxsim.chrono.sim import DriveSim
+
+    sim = DriveSim(small_scene[2], "mini-countryman", furniture=False)
+    assert abs(sim.vehicle.GetMass() - 1650) < 1                       # BMW's unladen mass, driver included
+    assert sim.vehicle.GetDriveline().GetNumDrivenAxles() == 2
 
 
 def test_cli_drives_a_json_vehicle(small_scene, capsys):

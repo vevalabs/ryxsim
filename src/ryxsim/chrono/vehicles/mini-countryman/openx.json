@@ -1,0 +1,48 @@
+{
+  "name": "Mini Countryman",
+  "source": "m1_mini_countryman_2016.glb",
+  "license": "MPL-2.0 AND CC-BY-4.0",
+  "copyrights": [
+    "(c) 2025 Dogan Ulus <dogan.ulus@bogazici.edu.tr>",
+    "(c) 2019 razor24 <https://sketchfab.com/razor24>, licensed under CC-BY-4.0"
+  ],
+  "bounding_box": {
+    "x": [
+      -2.1538,
+      2.1538
+    ],
+    "y": [
+      -0.9877,
+      0.9877
+    ],
+    "z": [
+      0.0,
+      1.5874
+    ]
+  },
+  "wheels": {
+    "0_0": [
+      1.3266,
+      0.3415,
+      0.7575
+    ],
+    "0_1": [
+      1.3266,
+      0.3415,
+      -0.7575
+    ],
+    "1_0": [
+      -1.3492,
+      0.3415,
+      0.7575
+    ],
+    "1_1": [
+      -1.3492,
+      0.3415,
+      -0.7575
+    ]
+  },
+  "wheel_radius": 0.3433,
+  "wheel_width": 0.2216,
+  "model": "m1_mini_countryman_2016"
+}

@@ -1,0 +1,51 @@
+{
+  "Name": "Audi Q7 (2015)",
+  "Type": "Vehicle",
+  "Template": "WheeledVehicle",
+
+  // Chassis reference frame: OpenX asset origin (vehicle centre on the ground), ISO axes.
+  "Chassis": {
+    "Input File": "m1_audi_q7_2015/Chassis.json"
+  },
+
+  "Axles": [
+    {
+      "Suspension Input File": "m1_audi_q7_2015/DoubleWishboneFront.json",
+      "Suspension Location": [ 1.5542, 0, 0.5133 ],
+      "Steering Index": 0,
+      "Left Wheel Input File": "m1_audi_q7_2015/Wheel.json",
+      "Right Wheel Input File": "m1_audi_q7_2015/Wheel.json",
+      "Left Brake Input File": "m1_audi_q7_2015/BrakeFront.json",
+      "Right Brake Input File": "m1_audi_q7_2015/BrakeFront.json",
+      "Antirollbar Input File": "m1_audi_q7_2015/AntirollBarFront.json",
+      "Antirollbar Location": [ 1.3042, 0, 0.283 ]
+    },
+    {
+      "Suspension Input File": "m1_audi_q7_2015/DoubleWishboneRear.json",
+      "Suspension Location": [ -1.4384, 0, 0.5133 ],
+      "Left Wheel Input File": "m1_audi_q7_2015/Wheel.json",
+      "Right Wheel Input File": "m1_audi_q7_2015/Wheel.json",
+      "Left Brake Input File": "m1_audi_q7_2015/BrakeRear.json",
+      "Right Brake Input File": "m1_audi_q7_2015/BrakeRear.json",
+      "Antirollbar Input File": "m1_audi_q7_2015/AntirollBarRear.json",
+      "Antirollbar Location": [ -1.6884, 0, 0.283 ]
+    }
+  ],
+
+  "Steering Subsystems": [
+    {
+      "Input File": "m1_audi_q7_2015/RackPinion.json",
+      "Location": [ 1.7954, 0, 0.4174 ],
+      "Orientation": [ 0, 0, 0, 1 ]
+    }
+  ],
+
+  "Wheelbase": 2.9926,
+  "Minimum Turning Radius": 6.2,
+  "Maximum Steering Angle (deg)": 39.0,
+
+  "Driveline": {
+    "Input File": "m1_audi_q7_2015/Driveline4WD.json",
+    "Suspension Indexes": [ 0, 1 ]
+  }
+}

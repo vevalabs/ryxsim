@@ -1,0 +1,23 @@
+{
+  "Name": "MINI Cooper SD Countryman ALL4 (2017) rear anti-roll bar",
+  "Type": "Antirollbar",
+  "Template": "AntirollBarRSD",
+
+  // Arms point forward from the bar (at "Antirollbar Location") to drop links on the lower control arms.
+  "Arm": {
+    "Mass": 3.0,
+    "Inertia": [ 0.03, 0.03, 0.03 ],
+    "Length": 0.30,
+    "Width": 0.566,
+    "Radius": 0.012
+  },
+
+  "Droplink": {
+    "Height": -0.04
+  },
+
+  "RSD": {
+    "Spring Coefficient": 32000,
+    "Damping Coefficient": 320
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "MINI Cooper SD Countryman ALL4 (2017)",
+  "asset": "m1_mini_countryman_2016",
+  "vehicle": "Vehicle.json",
+  "tire": "TMeasyTire.json",
+  "engine": "Engine.json",
+  "transmission": "Transmission.json",
+  "aerodynamics": { "cd": 0.33, "frontal_area": 2.40 },
+  "differentials": { "lock_central": true, "lock_axles": [ 0, 1 ] }
+}

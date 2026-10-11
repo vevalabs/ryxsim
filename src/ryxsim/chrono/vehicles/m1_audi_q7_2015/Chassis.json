@@ -1,0 +1,26 @@
+{
+  "Name": "Audi Q7 (2015) chassis",
+  "Type": "Chassis",
+  "Template": "RigidChassis",
+
+  "Components": [
+    {
+      "Centroidal Frame": {
+        "Location": [ 0.08, 0, 0.68 ],
+        "Orientation": [ 1, 0, 0, 0 ]
+      },
+      "Mass": 1996.5,
+      "Moments of Inertia": [ 746, 3314, 3563 ],
+      "Products of Inertia": [ 0, 0, 0 ],
+      "Void": false
+    }
+  ],
+
+  // OpenX Grp_Eyepoint_0
+  "Driver Position": {
+    "Location": [ 0.109, 0.473, 1.407 ],
+    "Orientation": [ 1, 0, 0, 0 ]
+  },
+
+  "Rear Connector Location": [ -2.52, 0, 0.4 ]
+}

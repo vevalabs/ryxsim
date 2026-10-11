@@ -5,7 +5,7 @@ Chrono has no OpenDRIVE reader, so the scene is driven from its OBJ meshes + lan
 (the chrono/ folder `ryxsim generate` writes). Give a road hash, or the scene options of
 `ryxsim generate` to build (or reuse) the scene first. Needs PyChrono:
 
-    ryxsim drive <road hash> [--vis vsg] [--road 2]
+    ryxsim drive <road hash> [--vis irr] [--road 2]
     ryxsim --seed 7 drive --terrain-countryside-ruggedness 0.85
 
 The road surface is the collision mesh; terrain, markings and furniture are visual only
@@ -40,11 +40,11 @@ def speed_profile(pts, v_max, a_lat=3.0, a_dec=3.0):
     return np.maximum(v, 3.0)
 
 
-def chase_camera(car):
-    """Chase camera sized to the chassis mesh: aim above the body centre, stay ~2 body heights behind the rear."""
+def chase_camera(bb):
+    """Chase camera sized to the body box `bb` (chassis frame, x forward): aim above the body centre, stay ~2 body
+    heights behind the rear."""
     from .sim import chrono
 
-    bb = car.GetVehicle().GetChassisBody().GetVisualModel().GetBoundingBox()   # chassis frame, x forward
     length, height = bb.max.x - bb.min.x, bb.max.z - bb.min.z
     target = chrono.ChVector3d(0.5 * (bb.min.x + bb.max.x), 0, bb.max.z + 0.2)
     return target, 0.5 * length + 2.0 * height, 0.6 * height
@@ -59,13 +59,24 @@ def add_arguments(ap):
 
 def main(s, a):
     """Drive the Chrono scene in `a.scene_dir` with the [drive] settings of `s` and the options of add_arguments()."""
-    from .sim import DriveSim, chrono, load_scene, veh
+    from .sim import OPENX, DriveSim, chrono, load_scene, veh
 
     dr = s.drive
     if a.manual and dr.vis == "none":
         raise SystemExit("--manual needs a window (--vis irr or vsg)")
     if a.t_end is None:
         a.t_end = math.inf if a.manual else 600.0
+
+    backend = dr.vis
+    if backend == "vsg":
+        try:
+            import pychrono.vsg3d  # noqa: F401  (registers the VSG backend)
+        except ImportError:
+            print("PyChrono has no VSG module; falling back to Irrlicht (--vis irr)")
+            backend = "irr"
+    if backend == "irr" and dr.vehicle in OPENX:
+        raise SystemExit(f"--vehicle {dr.vehicle} is drawn from glTF files, which Irrlicht cannot read; "
+                         "use --vis vsg (or none)")
 
     scene = load_scene(a.scene_dir)
     if a.list:
@@ -77,6 +88,8 @@ def main(s, a):
                    furniture=dr.furniture,
                    vehicle_files=(dr.vehicle_file, dr.engine_file, dr.transmission_file, dr.tire_file))
     car, route, path, pts = sim.car, sim.route, sim.path, sim.pts
+    for line in sim.credits:
+        print(line)
     print(f"{scene['tag']}: {'starting on' if a.manual else 'following'} road {route['road']} "
           f"({route['class']}, {route['length']} m)")
     end = path.GetPoint(path.GetNumPoints() - 1)
@@ -97,14 +110,13 @@ def main(s, a):
     driver.Initialize()
 
     title = f"ryxsim {scene['tag']} - road {route['road']}" + (" (W/S/A/D)" if a.manual else "")
-    if dr.vis == "none":
+    if backend == "none":
         vis = None
-    elif dr.vis == "vsg":
-        import pychrono.vsg3d as vsg  # noqa: F401  (registers the VSG backend)
+    elif backend == "vsg":
         vis = veh.ChWheeledVehicleVisualSystemVSG()
         vis.SetWindowTitle(title)
         vis.SetWindowSize(1280, 800)
-        vis.SetChaseCamera(*chase_camera(car))
+        vis.SetChaseCamera(*chase_camera(sim.body_box))
         vis.AttachVehicle(car.GetVehicle())
         vis.SetCameraVertical(chrono.CameraVerticalDir_Z)
         vis.Initialize()
@@ -113,7 +125,7 @@ def main(s, a):
         vis = veh.ChWheeledVehicleVisualSystemIrrlicht()
         vis.SetWindowTitle(title)
         vis.SetWindowSize(1280, 800)
-        vis.SetChaseCamera(*chase_camera(car))
+        vis.SetChaseCamera(*chase_camera(sim.body_box))
         vis.Initialize()
         vis.AddLightDirectional(70, 30)
         vis.AddSkyBox()

@@ -1,0 +1,21 @@
+{
+  "Name": "Audi Q7 (2015) 255/55 R19 TMeasy tire",
+  "Type": "Tire",
+  "Template": "TMeasyTire",
+
+  // Unloaded radius from the OpenX mesh; width and rim from the 255/55 R19 size.
+  "Design": {
+    "Unloaded Radius [m]": 0.3934,
+    "Mass [kg]": 13.0,
+    "Inertia [kg.m2]": [ 0.9, 1.6, 0.9 ],
+    "Width [m]": 0.255,
+    "Rim Radius [m]": 0.2413,
+    "Roundness of Cross Section": 0.1
+  },
+
+  "Coefficient of Friction": 0.9,
+  "Rolling Resistance Coefficient": 0.01,
+
+  "Vehicle Type": "Passenger",
+  "Load Index": 111
+}

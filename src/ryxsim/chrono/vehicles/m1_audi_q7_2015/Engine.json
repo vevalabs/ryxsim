@@ -1,0 +1,33 @@
+{
+  "Name": "Audi Q7 (2015) 3.0 TDI engine",
+  "Type": "Engine",
+  "Template": "EngineSimpleMap",
+
+  // AUDI AG data: 200 kW at 3250-4250 rpm, 600 N.m at 1500-3000 rpm
+  "Maximal Engine Speed RPM": 4800,
+  // Crank torque x 0.90 lumped driveline efficiency: Chrono's shafts driveline is lossless.
+  // Crank curve [rpm, N.m]: -100:0 800:300 1000:400 1250:500 1500:600 3000:600 3250:588 4250:449 4500:380 4800:200
+  "Map Full Throttle": [
+    [ -100, 0 ],
+    [ 800, 270 ],
+    [ 1000, 360 ],
+    [ 1250, 450 ],
+    [ 1500, 540 ],
+    [ 3000, 540 ],
+    [ 3250, 529.2 ],
+    [ 4250, 404.1 ],
+    [ 4500, 342 ],
+    [ 4800, 180 ]
+  ],
+  "Map Zero Throttle": [
+    [ -954.93, 0 ],
+    [ 0, 0 ],
+    [ 800, 0 ],
+    [ 1000, -90 ],
+    [ 2000, -90 ],
+    [ 3000, -100 ],
+    [ 4000, -115 ],
+    [ 4800, -130 ],
+    [ 5500, -140 ]
+  ]
+}

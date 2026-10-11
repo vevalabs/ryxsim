@@ -1,0 +1,35 @@
+{
+  "Name": "MINI Cooper SD Countryman ALL4 (2017) 2.0 diesel engine",
+  "Type": "Engine",
+  "Template": "EngineSimpleMap",
+
+  // BMW data: 140 kW at 4000 rpm, 360 N.m at 1500-2750 rpm
+  "Maximal Engine Speed RPM": 5000,
+  // Crank torque x 0.90 lumped driveline efficiency: Chrono's shafts driveline is lossless.
+  // Crank curve [rpm, N.m]: -100:0 800:180 1000:240 1250:300 1500:360 2750:360 3000:355 4000:334 4400:300 4800:220 5000:120
+  "Map Full Throttle": [
+    [ -100, 0 ],
+    [ 800, 162 ],
+    [ 1000, 216 ],
+    [ 1250, 270 ],
+    [ 1500, 324 ],
+    [ 2750, 324 ],
+    [ 3000, 319.5 ],
+    [ 4000, 300.6 ],
+    [ 4400, 270 ],
+    [ 4800, 198 ],
+    [ 5000, 108 ]
+  ],
+  // Engine braking: the Q7 map scaled by displacement (2.0 / 3.0 l)
+  "Map Zero Throttle": [
+    [ -954.93, 0 ],
+    [ 0, 0 ],
+    [ 800, 0 ],
+    [ 1000, -60 ],
+    [ 2000, -60 ],
+    [ 3000, -67 ],
+    [ 4000, -77 ],
+    [ 4800, -87 ],
+    [ 5500, -93 ]
+  ]
+}

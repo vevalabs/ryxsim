@@ -1,0 +1,38 @@
+{
+  "Name": "Audi Q7 (2015) 8-speed tiptronic",
+  "Type": "Transmission",
+  "Template": "AutomaticTransmissionShafts",
+
+  "Transmission Block Inertia": 10.5,
+  "Input Shaft Inertia": 0.3,
+  "Motorshaft Inertia": 0.5,
+  "Driveshaft Inertia": 0.5,
+
+  // Capacity factor in (rad/s)/sqrt(N.m): about 2200 rpm stall at 600 N.m.
+  "Torque Converter": {
+    "Capacity Factor Map": [
+      [ 0.00, 9.5 ],
+      [ 0.25, 9.5 ],
+      [ 0.50, 9.5 ],
+      [ 0.75, 10.1 ],
+      [ 0.90, 11.4 ],
+      [ 1.00, 22.2 ]
+    ],
+    "Torque Ratio Map": [
+      [ 0.00, 1.90 ],
+      [ 0.25, 1.70 ],
+      [ 0.50, 1.45 ],
+      [ 0.75, 1.15 ],
+      [ 1.00, 1.00 ]
+    ]
+  },
+
+  // Chrono ratios are output/input: 1 / (4.714 3.143 2.106 1.667 1.285 1.000 0.839 0.667), R 3.317
+  "Gear Box": {
+    "Forward Gear Ratios": [ 0.2121, 0.3182, 0.4748, 0.5999, 0.7782, 1.0, 1.1919, 1.4993 ],
+    "Reverse Gear Ratio": -0.3015,
+    "Upshift RPM": 4300,
+    "Downshift RPM": 1500,
+    "Shift Latency": 0.2
+  }
+}

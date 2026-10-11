@@ -1,0 +1,7 @@
+{
+  "Name": "Audi Q7 (2015) rear brake",
+  "Type": "Brake",
+  "Template": "BrakeSimple",
+
+  "Maximum Torque": 1500
+}

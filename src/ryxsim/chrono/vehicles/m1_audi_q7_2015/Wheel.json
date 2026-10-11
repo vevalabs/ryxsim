@@ -1,0 +1,14 @@
+{
+  "Name": "Audi Q7 (2015) wheel",
+  "Type": "Wheel",
+  "Template": "Wheel",
+
+  "Mass": 13.0,
+  "Inertia": [ 0.30, 0.50, 0.30 ],
+
+  // Primitive visualization only; mesh visualization uses the OpenX GLB parts.
+  "Visualization": {
+    "Radius": 0.2413,
+    "Width": 0.255
+  }
+}

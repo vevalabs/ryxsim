@@ -1,0 +1,26 @@
+{
+  "Name": "MINI Cooper SD Countryman ALL4 (2017) chassis",
+  "Type": "Chassis",
+  "Template": "RigidChassis",
+
+  "Components": [
+    {
+      "Centroidal Frame": {
+        "Location": [ 0.25, 0, 0.56 ],
+        "Orientation": [ 1, 0, 0, 0 ]
+      },
+      "Mass": 1538,
+      "Moments of Inertia": [ 478, 1868, 2035 ],
+      "Products of Inertia": [ 0, 0, 0 ],
+      "Void": false
+    }
+  ],
+
+  // OpenX Grp_Eyepoint_0
+  "Driver Position": {
+    "Location": [ 0.0, 0.42, 1.30 ],
+    "Orientation": [ 1, 0, 0, 0 ]
+  },
+
+  "Rear Connector Location": [ -2.15, 0, 0.35 ]
+}

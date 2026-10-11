@@ -181,8 +181,10 @@ class ExportConfig:
 class DriveConfig:
     """`ryxsim drive` (needs the optional PyChrono)"""
     vehicle: str = setting("sedan", "bmw = BMW E90, uaz = UAZ bus, man5t/7t/10t = MAN trucks (2/3/4 axles); "
+                                     "audi-q7, mini-countryman = OpenX Assets cars (--vis vsg); "
                                      "json = the Chrono JSON files below",
-                           choices=("sedan", "citybus", "hmmwv", "bmw", "uaz", "man5t", "man7t", "man10t", "json"))
+                           choices=("sedan", "citybus", "hmmwv", "bmw", "uaz", "man5t", "man7t", "man10t",
+                                    "audi-q7", "mini-countryman", "json"))
     vehicle_file: Optional[str] = setting(None, "--vehicle json: Chrono WheeledVehicle JSON (a path, or relative to "
                                                 "Chrono's vehicle data folder)", example="audi/json/audi_Vehicle.json")
     engine_file: Optional[str] = setting(None, "--vehicle json: engine JSON",
@@ -193,7 +195,8 @@ class DriveConfig:
                                        example="audi/json/audi_TMeasyTire.json")
     road: Optional[int] = setting(None, "road to follow; default: the longest main road", example=1)
     speed: float = setting(15.0, "maximum speed [m/s]", gt=0)
-    vis: str = setting("irr", "none = headless", choices=("irr", "vsg", "none"))
+    vis: str = setting("vsg", "vsg (Irrlicht if PyChrono has no VSG), irr, or none = headless",
+                       choices=("vsg", "irr", "none"))
     terrain_collision: bool = setting(False, "the terrain (not only the road) is solid")
     furniture: bool = setting(True, "load trees, guardrails and posts")
 

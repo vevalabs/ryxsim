@@ -25,12 +25,19 @@ ryxsim config > my.toml; ryxsim --config my.toml generate      # every setting i
 Drive a scene in Project Chrono (the `drive` command is only offered when PyChrono is installed):
 
 ```bash
-ryxsim drive <road hash> --road 2    # --vis none for headless, --manual for W/S/A/D
+ryxsim drive <road hash> --road 2    # VSG window; --vis irr for Irrlicht, --vis none for headless, --manual for W/S/A/D
 ryxsim drive <road hash> --vehicle man10t   # sedan, citybus, hmmwv, bmw, uaz, man5t, man7t, man10t
+ryxsim drive <road hash> --vehicle audi-q7  # OpenX Assets cars: audi-q7, mini-countryman (VSG only)
 ryxsim drive <road hash> --vehicle json \
   --vehicle-file audi/json/audi_Vehicle.json --engine-file audi/json/audi_EngineSimpleMap.json \
   --transmission-file audi/json/audi_AutomaticTransmissionSimpleMap.json --tire-file audi/json/audi_TMeasyTire.json
 ```
+
+`audi-q7` and `mini-countryman` are glTF models from [OpenX Assets](https://github.com/vevalabs/openx-assets)
+(MPL-2.0 AND CC BY 4.0; credits in `src/ryxsim/chrono/vehicles/README.md`). Both drive on vehicle models calibrated
+to the makers' data: `audi-q7` on the Q7 3.0 TDI quattro (2,135 kg, 600 N·m, 8-speed, all-wheel drive),
+`mini-countryman` on the Countryman Cooper SD ALL4 (1,650 kg, 360 N·m, 8-speed, all-wheel drive). Irrlicht
+cannot read glTF, so they need `--vis vsg`.
 
 A `json` vehicle is any Chrono `WheeledVehicle` JSON with an engine, a transmission and a tire JSON; a path
 that is not a file is looked up in Chrono's vehicle data folder, which is also where the vehicle JSON's own

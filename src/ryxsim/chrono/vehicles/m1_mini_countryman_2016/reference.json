@@ -1,0 +1,56 @@
+{
+  "vehicle": "MINI Cooper SD Countryman ALL4 Automatic (140 kW), F60",
+  "source": {
+    "title": "MINI Media information, MINI Countryman 09/2018, Technical specifications (MINI Cooper SD Countryman ALL4 Automatic)",
+    "publisher": "BMW Group",
+    "url": "https://www.press.bmwgroup.com/global/article/attachment/T0284421EN/414171"
+  },
+  "dimensions": {
+    "length_m": 4.299,
+    "width_excl_mirrors_m": 1.822,
+    "height_m": 1.557,
+    "wheelbase_m": 2.670,
+    "track_front_m": 1.563,
+    "track_rear_m": 1.565,
+    "ground_clearance_m": 0.165
+  },
+  "mass": {
+    "unladen_din_kg": 1575,
+    "unladen_eu_incl_driver_kg": 1650,
+    "gross_kg": 2170,
+    "axle_load_limit_front_kg": 1130,
+    "axle_load_limit_rear_kg": 1070
+  },
+  "aerodynamics": {
+    "cd": 0.33,
+    "frontal_area_m2": 2.40
+  },
+  "powertrain": {
+    "power_kw": 140,
+    "power_rpm": [4000, 4000],
+    "torque_nm": 360,
+    "torque_rpm": [1500, 2750],
+    "gear_ratios": [5.519, 3.184, 2.050, 1.492, 1.235, 1.0, 0.801, 0.673],
+    "reverse_ratio": 4.221,
+    "final_drive": 2.851
+  },
+  "chassis": {
+    "steering_ratio": 14.0,
+    "turning_circle_m": 11.4,
+    "tires_basic": "225/55 R17 97W on 7.5J x 17"
+  },
+  "performance": {
+    "top_speed_kmh": 218,
+    "accel_0_100_kmh_s": 7.6
+  },
+  "braking": {
+    "xoma_max_deceleration": 8.0,
+    "sources": [
+      {
+        "value": "xoma_max_deceleration",
+        "title": "OpenX asset m1_mini_countryman_2016.xoma performance.maxDeceleration",
+        "publisher": "vevalabs/openx-assets 20250821"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "Name": "MINI Cooper SD Countryman ALL4 (2017) wheel",
+  "Type": "Wheel",
+  "Template": "Wheel",
+
+  "Mass": 10.0,
+  "Inertia": [ 0.19, 0.31, 0.19 ],
+
+  // Primitive visualization only; mesh visualization uses the OpenX GLB parts.
+  "Visualization": {
+    "Radius": 0.2159,
+    "Width": 0.225
+  }
+}

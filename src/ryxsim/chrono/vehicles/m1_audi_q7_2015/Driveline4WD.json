@@ -1,0 +1,28 @@
+{
+  "Name": "Audi Q7 (2015) quattro driveline",
+  "Type": "Driveline",
+  "Template": "ShaftsDriveline4WD",
+
+  "Shaft Direction": {
+    "Motor Block": [ 1, 0, 0 ],
+    "Axle": [ 0, 1, 0 ]
+  },
+
+  "Shaft Inertia": {
+    "Driveshaft": 0.5,
+    "Front Driveshaft": 0.5,
+    "Rear Driveshaft": 0.5,
+    "Central Differential Box": 0.6,
+    "Front Differential Box": 0.6,
+    "Rear Differential Box": 0.6
+  },
+
+  // 1 / final drive ratio 2.848
+  "Gear Ratio": {
+    "Front Conical Gear": 0.3511,
+    "Rear Conical Gear": 0.3511
+  },
+
+  "Axle Differential Locking Limit": 300,
+  "Central Differential Locking Limit": 1000
+}

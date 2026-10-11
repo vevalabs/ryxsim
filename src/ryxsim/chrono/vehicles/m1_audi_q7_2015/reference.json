@@ -1,0 +1,64 @@
+{
+  "vehicle": "Audi Q7 3.0 TDI quattro tiptronic (200 kW), 7 seats",
+  "source": {
+    "title": "Technical Data – Audi Q7 3.0 TDI quattro tiptronic (200 kW) (with seven seats), Program for Germany, Status: December 2014",
+    "publisher": "AUDI AG",
+    "url": "https://www.motorshow.me/uploadImages/GalleryDocs/Doc5886.pdf"
+  },
+  "dimensions": {
+    "length_m": 5.052,
+    "width_excl_mirrors_m": 1.968,
+    "height_m": 1.741,
+    "wheelbase_m": 2.994,
+    "track_front_m": 1.679,
+    "track_rear_m": 1.691
+  },
+  "mass": {
+    "unladen_eu_excl_driver_kg": 2060,
+    "unladen_eu_incl_driver_kg": 2135,
+    "gross_kg": 2940,
+    "axle_load_limit_front_kg": 1420,
+    "axle_load_limit_rear_kg": 1695
+  },
+  "aerodynamics": {
+    "cd_steel_springs": 0.325,
+    "cd_air_springs_highway": 0.316,
+    "frontal_area_m2": 2.86
+  },
+  "powertrain": {
+    "power_kw": 200,
+    "power_rpm": [3250, 4250],
+    "torque_nm": 600,
+    "torque_rpm": [1500, 3000],
+    "gear_ratios": [4.714, 3.143, 2.106, 1.667, 1.285, 1.0, 0.839, 0.667],
+    "reverse_ratio": 3.317,
+    "final_drive": 2.848
+  },
+  "chassis": {
+    "steering_ratio": 15.8,
+    "turning_circle_m": 12.4,
+    "tires_basic": "255/60 R18 on 8.0Jx18"
+  },
+  "performance": {
+    "top_speed_kmh": 234,
+    "accel_0_100_kmh_s": 6.5
+  },
+  "braking": {
+    "60_0_mph_ft": 112,
+    "xoma_max_deceleration": 8.5,
+    "sources": [
+      {
+        "value": "60_0_mph_ft",
+        "title": "2017 Audi Q7 Road Test (Q7 3.0T Prestige, Adaptive Chassis package, US)",
+        "publisher": "Edmunds",
+        "url": "https://www.edmunds.com/car-reviews/features/2017-audi-q7-road-test.html",
+        "note": "Different variant: 3.0 TFSI petrol, air suspension. Same generation, chassis and brake system class."
+      },
+      {
+        "value": "xoma_max_deceleration",
+        "title": "OpenX asset m1_audi_q7_2015.xoma performance.maxDeceleration",
+        "publisher": "vevalabs/openx-assets 20250821"
+      }
+    ]
+  }
+}
