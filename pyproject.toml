@@ -8,8 +8,8 @@ version = "0.2.0"
 description = "Procedural terrain and road network generator with ASAM OpenDRIVE and Project Chrono export"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "MPL-2.0"
-license-files = ["LICENSE"]
+license = "MPL-2.0 AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSES/*.txt", "REUSE.toml"]
 authors = [{ name = "Doğan Ulus" }]
 keywords = ["procedural generation", "terrain", "road network", "OpenDRIVE", "Project Chrono", "simulation"]
 classifiers = [
