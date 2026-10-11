@@ -31,13 +31,14 @@ from dataclasses import dataclass
 from typing import Callable, Dict, List, Set, Tuple
 
 import numpy as np
+from scipy import ndimage
 from scipy.spatial import cKDTree
 
 from .alignment import fit_alignment
 from ..chrono.roads import write_chrono
-from .conform import conform_terrain, detect_structures, mask_to_spans, merge_spans, road_samples
+from .conform import conform_terrain, detect_structures, keep_structure_budget, mask_to_spans, merge_spans, road_samples
 from .crossings import check_crossings, grade_separate, untangle_legs
-from .crosssection import build_lane_sections, build_superelevation
+from .crosssection import build_lane_sections, build_superelevation, dual_road
 from .furniture import (Ids, PavedIndex, delineators, furnish, guardrails, junction_signs, passing_marks, trees,
                         warning_signs)
 from .junctions import approach_bearings, build_junctions, chain_points, junction_nodes
@@ -49,7 +50,7 @@ from ..config import Config
 from .settlements import Settlement, place_settlements
 from ..terraform import Terrain, generate_terrain, load_terrain, terrain_params
 from ..terraform.metrics import realism_summary, terrain_realism
-from ..terraform.pipeline import terrain_path
+from ..terraform.pipeline import info, realism_info, terrain_info, terrain_path
 from .validate import check_delineators, check_guardrails, semantic_check
 from .writer import write_xodr
 
@@ -111,7 +112,11 @@ def design_stage(cfg, rng, terrain: Terrain, network: Network) -> Design:
     jn = junction_nodes(chains)
     dirs = approach_bearings(chains, nodes, jn, cfg)
     node_xy = {n: (v.x, v.y) for n, v in nodes.items()}
-    profiles = {}
+    profiles, required = {}, {}
+    gy, gx = np.gradient(terrain.h.astype(np.float64), terrain.cell)
+    slope_grid = np.hypot(gx, gy)
+    slope = lambda x, y: ndimage.map_coordinates(slope_grid, [y / terrain.cell, x / terrain.cell], order=1,
+                                                 mode="nearest")
 
     def vertical(r: Road, c, floor=None, ceiling=None):
         """r's profile (and what follows from it: lanes, structures) within the bounds, as a function that
@@ -128,10 +133,13 @@ def design_stage(cfg, rng, terrain: Terrain, network: Network) -> Design:
 
         def apply():
             r.elev = prof.profile
-            r.sections, r.climb = build_lane_sections(r.ref, prof.profile, c.cls)
+            r.sections, r.climb = build_lane_sections(r.ref, prof.profile, c.cls, dual_road(r.ref, slope, c.cls))
             detect_structures(r, prof, cfg)
+            required[r.id] = mask_to_spans(prof.ground_s, prof.water_mask, 8.0, 12.0, r.length)
             if over.any():                  # the deck over the road below
-                r.bridges = merge_spans(r.bridges + mask_to_spans(prof.ground_s, over, 10.0, 0.0, r.length))
+                deck = mask_to_spans(prof.ground_s, over, 10.0, 0.0, r.length)
+                r.bridges = merge_spans(r.bridges + deck)
+                required[r.id] += deck
             r.stats.update({"max_grade": round(prof.max_grade, 4), "k_violations": prof.k_violations})
             profiles[r.id] = prof
         return apply
@@ -165,6 +173,7 @@ def design_stage(cfg, rng, terrain: Terrain, network: Network) -> Design:
     untangle_legs(built, node_xy, dirs, leg, build)
     roads = [built[rid] for rid in sorted(built)]
     grade_separate(roads, node_xy, lambda r, floor, ceiling: vertical(r, chains[r.id - 1], floor, ceiling))
+    keep_structure_budget(roads, profiles, required, cfg)
     profiles = {r.id: profiles[r.id] for r in roads}
     return Design(roads, profiles, jn)
 
@@ -219,10 +228,10 @@ class Stage:
 STAGES = (
     Stage("settlements", 1, settlements_stage, ("terrain",), ("settlements",)),
     Stage("network", 2, network_stage, ("terrain", "settlements"), ("network", "roads")),
-    Stage("design", 3, design_stage, ("terrain", "network"), ("design",)),
-    Stage("junctions", 2, junctions_stage, ("design", "network"), ()),
+    Stage("design", 12, design_stage, ("terrain", "network"), ("design",)),
+    Stage("junctions", 3, junctions_stage, ("design", "network"), ()),
     Stage("ground", 1, ground_stage, ("terrain", "junctions"), ("design",), cache=False),
-    Stage("furniture", 1, furniture_stage, ("ground", "junctions"), ("furniture",)),
+    Stage("furniture", 2, furniture_stage, ("ground", "junctions"), ("furniture",)),
 )
 STAGE = {st.name: st for st in STAGES}
 
@@ -353,6 +362,7 @@ def build_report(tag: str, s: Config, roads, net: Network, checks: dict) -> dict
     for r in roads:
         d = by_cls.setdefault(r.cls.name, {"roads": 0, "km": 0.0, "below_r_min": 0, "over_g_max": 0,
                                            "k_violations": 0, "bridges": 0, "tunnels": 0, "climbing_lanes": 0,
+                                           "dual_km": 0.0,
                                            "guardrail_km": 0.0})
         d["roads"] += 1
         d["km"] += r.length / 1000
@@ -362,10 +372,12 @@ def build_report(tag: str, s: Config, roads, net: Network, checks: dict) -> dict
         d["bridges"] += len(r.bridges)
         d["tunnels"] += len(r.tunnels)
         d["climbing_lanes"] += len(r.climb["climbing_right"]) + len(r.climb["climbing_left"])
+        d["dual_km"] += sum(b - a for a, b in r.climb.get("dual", [])) / 1000
         d["guardrail_km"] += r.stats.get("guardrail_m", 0.0) / 1000
     for d in by_cls.values():
         d["km"] = round(d["km"], 2)
         d["guardrail_km"] = round(d["guardrail_km"], 2)
+        d["dual_km"] = round(d["dual_km"], 2)
     sem = checks["semantic"]
     return {
         "tag": tag, "config": s.to_dict(REPORT_KEYS),
@@ -411,6 +423,7 @@ def generate(s: Config, out_dir: str, log=print, terrain: Terrain | None = None,
     elif abs(terrain.size - t.size) > 1e-6 or abs(terrain.cell - t.cell) > 1e-6:
         raise ValueError(f"terrain is {terrain.size:g} m / cell {terrain.cell:g} m but the settings say "
                          f"{t.size:g} m / cell {t.cell:g} m")
+    info(log, f"terrain {terrain.size:g} m, cell {terrain.cell:g} m; {terrain_info(terrain)}", T0)
     out = run_stages(s, terrain, cache, log=log, timings=timings)
     tick.t = time.time()
     net, design, junc, ground = out["network"], out["design"], out["junctions"], out["ground"]
@@ -420,6 +433,7 @@ def generate(s: Config, out_dir: str, log=print, terrain: Terrain | None = None,
     write_xodr(xodr, roads + conn, junctions, s.geo, ground.size, name=tag, crs=ground.crs, origin=ground.origin); tick("write xodr")
     checks = validate_stage(xodr, ground, roads, conn, junctions); tick("validation")
     realism = terrain_realism(terrain); tick("terrain metrics")
+    info(log, realism_info(realism_summary(realism)), T0)
     files = {"xodr": xodr, **export_stage(out_dir, tag, s, ground, roads, conn, junctions, net, design.profiles)}
     tick("exports")
 

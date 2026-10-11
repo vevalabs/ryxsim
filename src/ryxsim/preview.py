@@ -116,10 +116,12 @@ def render_profile(path, road, prof):
         a1.axvspan(a, b, color="#ff00ff", alpha=0.2)
     for a, b in road.climb.get("climbing_right", []) + road.climb.get("climbing_left", []):
         a1.axvspan(a, b, color="#ffb000", alpha=0.18)
+    for a, b in road.climb.get("dual", []):
+        a1.axvspan(a, b, color="#4caf50", alpha=0.15)
     a1.legend(loc="best", fontsize=8)
     a1.set_ylabel("z [m]")
     a1.set_title(f"Road {road.id} ({road.cls.name}, {road.length:.0f} m) – shaded: amber = climbing lane, "
-                 f"cyan = bridge, magenta = tunnel", fontsize=10)
+                 f"green = two lanes each way, cyan = bridge, magenta = tunnel", fontsize=10)
     a2.plot(s, 100 * road.elev.deriv(s), color="#1f4e9e")
     a2.axhline(100 * road.cls.g_max, color="r", lw=0.8, ls="--")
     a2.axhline(-100 * road.cls.g_max, color="r", lw=0.8, ls="--")

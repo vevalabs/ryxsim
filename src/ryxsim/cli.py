@@ -43,7 +43,7 @@ def chrono_available() -> bool:
 def _terraform(s: Config, args: argparse.Namespace) -> int:
     from ryxsim.terraform.pipeline import terraform_stage
 
-    print(json.dumps(terraform_stage(s), indent=1))
+    print(json.dumps(terraform_stage(s, log=lambda *a: print(*a, file=sys.stderr)), indent=1))
     return 0
 
 

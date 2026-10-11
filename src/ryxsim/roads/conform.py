@@ -52,7 +52,46 @@ def detect_structures(road: Road, prof, cfg):
     s, g = prof.ground_s, prof.ground_z
     z = road.elev.eval(s)
     road.bridges = mask_to_spans(s, prof.water_mask | (z - g > BRIDGE_FILL), 8.0, 12.0, road.length)
-    road.tunnels = mask_to_spans(s, (g - z) > cfg.design.tunnel_cut_depth, 5.0, 60.0, road.length)
+    # a tunnel starts where the cut passes tunnel_cut_depth and runs on while the road stays under the ground
+    cut, under = g - z, (g - z) > cfg.design.tunnel_portal_depth
+    tunnel = np.zeros(len(s), bool)
+    for i, j in runs(under):
+        if np.any(cut[i:j + 1] > cfg.design.tunnel_cut_depth):
+            tunnel[i:j + 1] = True
+    road.tunnels = mask_to_spans(s, tunnel, 5.0, 60.0, road.length)
+
+
+def keep_structure_budget(roads: List[Road], profiles, required, cfg):
+    """Drop the bridges and tunnels that are needed least until their length fits in design.structure_budget
+    of the road length. `required` holds each road's bridge spans over water and roads: they always stay, and
+    a longer bridge around one is cut back to it when dropped. Need is the highest fill over BRIDGE_FILL, or
+    the deepest cut over design.tunnel_cut_depth, outside the required spans."""
+    budget = cfg.design.structure_budget * sum(r.length for r in roads)
+    cands = []
+    for r in roads:
+        prof = profiles[r.id]
+        s, g = prof.ground_s, prof.ground_z
+        z = r.elev.eval(s)
+        for kind, spans in (("bridges", r.bridges), ("tunnels", r.tunnels)):
+            for a, b in spans:
+                keep = [(max(a, c), min(b, d)) for c, d in required[r.id] if a < d and c < b] \
+                    if kind == "bridges" else []
+                extra = (b - a) - sum(d - c for c, d in keep)
+                if extra <= 1e-6:
+                    continue
+                m = (s >= a) & (s <= b) & ~r.in_spans(s, keep)
+                need = (np.max(z[m] - g[m]) / BRIDGE_FILL if kind == "bridges"
+                        else np.max(g[m] - z[m]) / cfg.design.tunnel_cut_depth) if m.any() else 0.0
+                cands.append((-float(need), r.id, kind, a, b, extra, keep))
+    cut = {}
+    for need, rid, kind, a, b, extra, keep in sorted(cands, key=lambda c: c[:5]):
+        if extra <= budget:
+            budget -= extra
+        else:
+            cut[(rid, kind, a, b)] = keep
+    for r in roads:
+        r.bridges = merge_spans([q for a, b in r.bridges for q in cut.get((r.id, "bridges", a, b), [(a, b)])])
+        r.tunnels = [(a, b) for a, b in r.tunnels if (r.id, "tunnels", a, b) not in cut]
 
 
 def road_samples(road: Road, step: float = 1.0):

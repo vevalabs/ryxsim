@@ -71,13 +71,25 @@ def approach_bearings(chains, nodes, jn: Set[int], cfg) -> Dict[Tuple[int, str],
         for ci, contact in lst:
             c = chains[ci]
             p = c.pts if contact == "start" else c.pts[::-1]
-            cum = cumulative(p)
-            d = min(rj + c.cls.radial_approach + 15.0, 0.5 * cum[-1])
-            q = (np.interp(d, cum, p[:, 0]), np.interp(d, cum, p[:, 1]))
+            _, q = leave_circle(p, (node.x, node.y), rj + c.cls.radial_approach + 15.0)
             brg.append(math.atan2(q[1] - node.y, q[0] - node.x))
         for (ci, contact), b in zip(lst, spread_bearings(brg, math.radians(cfg.design.min_approach_angle_deg))):
             dirs[(ci, contact)] = b
     return dirs
+
+
+def leave_circle(p, centre, radius):
+    """(distance along p, point) where the polyline p, from its first point on, leaves the circle around
+    `centre` for the last time within its first half; a winding route can come back inside after
+    leaving it, so the route is cut by straight distance, as the radial stubs are laid out."""
+    cum = cumulative(p)
+    d = np.hypot(p[:, 0] - centre[0], p[:, 1] - centre[1])
+    inside = np.flatnonzero((d < radius) & (cum <= 0.5 * cum[-1]))
+    i = int(inside[-1]) if len(inside) else 0
+    if i + 1 >= len(p):
+        return float(cum[i]), p[i]
+    f = float(np.clip((radius - d[i]) / max(d[i + 1] - d[i], 1e-9), 0.0, 1.0)) if len(inside) else 0.0
+    return float(cum[i] + f * (cum[i + 1] - cum[i])), p[i] + f * (p[i + 1] - p[i])
 
 
 def chain_points(chains, nodes, dirs, cfg, only=None):
@@ -102,12 +114,12 @@ def chain_points(chains, nodes, dirs, cfg, only=None):
             n, b = nodes[c.start_node], dirs[(ci, "start")]
             u = np.array([math.cos(b), math.sin(b)])
             head = [np.array([n.x, n.y]) + rj * u, np.array([n.x, n.y]) + (rj + ra) * u]
-            lo = rj + ra + keep_gap
+            lo = leave_circle(p, (n.x, n.y), rj + ra + keep_gap)[0]
         if (ci, "end") in dirs:
             n, b = nodes[c.end_node], dirs[(ci, "end")]
             u = np.array([math.cos(b), math.sin(b)])
             tail = [np.array([n.x, n.y]) + (rj + ra) * u, np.array([n.x, n.y]) + rj * u]
-            hi = L - (rj + ra + keep_gap)
+            hi = L - leave_circle(p[::-1], (n.x, n.y), rj + ra + keep_gap)[0]
         mid = p[(cum > lo) & (cum < hi)]
         parts = ([np.array(head)] if head else []) + [mid.reshape(-1, 2)] + ([np.array(tail)] if tail else [])
         out.append((np.vstack(parts), len(head), len(tail)))
@@ -115,7 +127,8 @@ def chain_points(chains, nodes, dirs, cfg, only=None):
 
 
 def _end_pose(road: Road, contact: str, incoming: bool):
-    """Pose, lane id, width, elevation and slope (in travel direction) at a road end."""
+    """Pose, [(lane id, width)] of the driving lanes in travel direction (inner first), elevation and slope
+    (in travel direction) at a road end."""
     s = 0.0 if contact == "start" else road.length
     x, y, h = (float(v[0]) for v in road.ref.eval([s]))
     z = float(road.elev.eval(s))
@@ -123,15 +136,16 @@ def _end_pose(road: Road, contact: str, incoming: bool):
     sec = road.sections[0] if contact == "start" else road.sections[-1]
     ds = s - sec.s
     if contact == "end":
-        lane = -1 if incoming else 1
+        sign = -1 if incoming else 1
         hd = h if incoming else h + math.pi
         slope = dz if incoming else -dz
     else:
-        lane = 1 if incoming else -1
+        sign = 1 if incoming else -1
         hd = h + math.pi if incoming else h
         slope = -dz if incoming else dz
-    w = float(sec.lane(lane).width(ds))
-    return (x, y), hd, lane, w, z, slope
+    side = sec.right if sign < 0 else sec.left
+    lanes = [(ln.id, float(ln.width(ds))) for ln in sorted(side, key=lambda ln: abs(ln.id)) if ln.type == "driving"]
+    return (x, y), hd, lanes, z, slope
 
 
 def build_junctions(roads: List[Road], nodes, jn: Set[int], first_id: int = 1000):
@@ -159,8 +173,8 @@ def build_junctions(roads: List[Road], nodes, jn: Set[int], first_id: int = 1000
             for B, cb in apps:
                 if A is B and ca == cb:
                     continue
-                p0, h0, la, wa, z0, g0 = _end_pose(A, ca, True)
-                p1, h1, lb, wb, z1, g1 = _end_pose(B, cb, False)
+                p0, h0, la, z0, g0 = _end_pose(A, ca, True)
+                p1, h1, lb, z1, g1 = _end_pose(B, cb, False)
                 if abs(float(wrap_angle(h1 - h0))) > math.radians(165):
                     continue                              # no U-turns
                 geom = hermite_param_poly3(0.0, p0, h0, p1, h1)
@@ -172,10 +186,15 @@ def build_junctions(roads: List[Road], nodes, jn: Set[int], first_id: int = 1000
                 c = (3 * dzz / L - 2 * g0 - g1) / L
                 d = (g0 + g1 - 2 * dzz / L) / L ** 2
                 elev = Poly3Profile([(0.0, z0, g0, c, d)])
-                dw = wb - wa
-                lane = LaneDef(-1, "driving", "driving", [(0.0, wa, 0.0, 3 * dw / L ** 2, -2 * dw / L ** 3)],
-                               [{"sOffset": 0.0, "type": "none", "color": "standard"}], pred=la, succ=lb)
-                sec = LaneSectionDef(0.0, [], [lane], [{"sOffset": 0.0, "type": "none", "color": "standard"}])
+                # as many lanes as the wider end; a lane missing at one end opens from (or closes to) nothing
+                lanes = []
+                for k in range(max(len(la), len(lb))):
+                    (ia, wa), (ib, wb) = (la[k] if k < len(la) else (None, 0.0)), (lb[k] if k < len(lb) else (None, 0.0))
+                    dw = wb - wa
+                    lanes.append(LaneDef(-(k + 1), "driving", "driving",
+                                         [(0.0, wa, 0.0, 3 * dw / L ** 2, -2 * dw / L ** 3)],
+                                         [{"sOffset": 0.0, "type": "none", "color": "standard"}], pred=ia, succ=ib))
+                sec = LaneSectionDef(0.0, [], lanes, [{"sOffset": 0.0, "type": "none", "color": "standard"}])
                 rid += 1
                 cls = A.cls if A.cls.priority <= B.cls.priority else B.cls
                 R = Road(rid, f"conn_{J.id}_{A.id}_{B.id}", cls, ref, elev, Poly3Profile([(0, 0, 0, 0, 0)]), [sec],
@@ -184,7 +203,7 @@ def build_junctions(roads: List[Road], nodes, jn: Set[int], first_id: int = 1000
                          succ={"elementType": "road", "elementId": B.id, "contactPoint": cb})
                 conn_roads.append(R)
                 cid += 1
-                J.connections.append(Connection(cid, A.id, R.id, "start", la, -1))
+                J.connections.append(Connection(cid, A.id, R.id, "start", [(ia, -(k + 1)) for k, (ia, _) in enumerate(la)]))
         junctions.append(J)
         meta[J.id] = apps
     return junctions, conn_roads, meta

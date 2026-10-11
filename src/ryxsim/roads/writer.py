@@ -138,7 +138,8 @@ def write_xodr(path, roads: List[Road], junctions: List[Junction], geo: GeoConfi
         for c in J.connections:
             ce = ET.SubElement(je, "connection", {"id": str(c.id), "incomingRoad": str(c.incoming),
                                                   "connectingRoad": str(c.connecting), "contactPoint": c.contact})
-            ET.SubElement(ce, "laneLink", {"from": str(c.lane_from), "to": str(c.lane_to)})
+            for a, b in c.lane_links:
+                ET.SubElement(ce, "laneLink", {"from": str(a), "to": str(b)})
     tree = ET.ElementTree(root)
     ET.indent(tree, "  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)

@@ -14,6 +14,7 @@ MATERIALS = {
     "road_marking": (0.95, 0.95, 0.95),
     "guardrail": (0.75, 0.77, 0.80), "post": (0.92, 0.92, 0.92),
     "tree_trunk": (0.35, 0.25, 0.15), "tree_crown": (0.16, 0.34, 0.14),
+    "tunnel": (0.62, 0.61, 0.58), "bridge": (0.66, 0.65, 0.62),
 }
 ROAD_MATERIALS = ["road_asphalt", "road_shoulder", "road_border"]
 
@@ -71,8 +72,9 @@ def write_obj(path, v, f):
 
 
 def write_scene(d, tag, terrain, mb: MeshBuilder, paths) -> str:
-    """Write the meshes of `mb` (one OBJ per material, ground.obj = road + terrain, road_surface.obj = the
-    collision mesh, or ground.obj without roads) and scene.json with `paths` into `d`; returns `d`."""
+    """Write the meshes of `mb` (one OBJ per material, ground.obj = road + tunnels + bridges + terrain,
+    road_surface.obj = the collision mesh, or ground.obj without roads) and scene.json with `paths` into `d`;
+    returns `d`."""
     os.makedirs(os.path.join(d, "paths"), exist_ok=True)
     meshes = []
     for mat, rgb in MATERIALS.items():
@@ -80,7 +82,8 @@ def write_scene(d, tag, terrain, mb: MeshBuilder, paths) -> str:
             meshes.append({"file": mat + ".obj", "color": [round(float(c), 3) for c in rgb]})
     # road + terrain in one mesh: one ray cast per tire query instead of one per patch
     ground = "ground.obj"
-    mb.write(os.path.join(d, ground), ROAD_MATERIALS + [m for m in MATERIALS if m.startswith("terrain_")])
+    solid = ROAD_MATERIALS + ["tunnel", "bridge"] + [m for m in MATERIALS if m.startswith("terrain_")]
+    mb.write(os.path.join(d, ground), solid)
     collision = "road_surface.obj"
     if not mb.write(os.path.join(d, collision), ROAD_MATERIALS):    # terrain-only export (terraform)
         collision = ground

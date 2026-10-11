@@ -41,7 +41,7 @@ class Poly3Profile:
 class LaneDef:
     id: int
     type: str                                   # driving / shoulder / border
-    role: str                                   # driving / climbing / shoulder / border
+    role: str                                   # driving / climbing / dual / shoulder / border
     widths: List[Tuple[float, float, float, float, float]] = field(default_factory=list)  # sOffset,a,b,c,d
     marks: List[dict] = field(default_factory=list)
     pred: Optional[int] = None
@@ -136,8 +136,7 @@ class Connection:
     incoming: int
     connecting: int
     contact: str          # contact point on the connecting road ('start')
-    lane_from: int
-    lane_to: int
+    lane_links: List[Tuple[int, int]]   # (incoming road lane, connecting road lane)
 
 
 @dataclass

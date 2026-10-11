@@ -80,3 +80,35 @@ def test_terrain_stays_below_road(tmp_path, monkeypatch):
     assert worst(T.h).max() > 0.1                      # the raw grid does poke through the road
     d = worst(flatten_under_roads(T, roads))
     assert d.max() < 0.0                               # terrain never rises through the rendered road
+
+
+def test_viaduct_piers_keep_off_the_road_below():
+    from types import SimpleNamespace
+    from ryxsim.chrono.mesh import MeshBuilder
+    from ryxsim.chrono.roads import DECK_DEPTH, PIER_ROAD_MARGIN, ROAD_LIFT, add_viaducts
+    from ryxsim.config import MAIN
+    from ryxsim.roads.crosssection import build_lane_sections
+    from ryxsim.roads.furniture import PavedIndex
+    from ryxsim.roads.geometry import Line, ReferenceLine
+    from ryxsim.roads.model import Poly3Profile, Road
+
+    def road(rid, x, y, hdg, z):
+        ref, elev = ReferenceLine([Line(0.0, x, y, hdg, 400.0)]), Poly3Profile([(0.0, z, 0.0, 0.0, 0.0)])
+        return Road(rid, f"r{rid}", MAIN, ref, elev, sections=build_lane_sections(ref, elev, MAIN)[0])
+
+    # flat ground; road 1 runs 8 m up along y = 250 over road 2 on the ground along x = 250
+    over, under = road(1, 50.0, 250.0, 0.0, 8.0), road(2, 250.0, 50.0, np.pi / 2, 0.0)
+    terrain, h = SimpleNamespace(cell=5.0), np.zeros((101, 101))
+    mb = MeshBuilder()
+    add_viaducts(mb, terrain, h, [over, under], PavedIndex([over, under]))
+    piers = [v for v, f in mb.parts["bridge"] if len(v) == 8]           # boxes; the deck is one grid
+    assert len(piers) >= 10
+    hw = float(under.extents(np.array([0.0]), paved_only=True)[0][0])
+    for v in piers:
+        assert np.all(np.abs(v[:, 0] - 250.0) > hw + PIER_ROAD_MARGIN - 1e-6)   # off road 2's pavement
+        assert v[:, 2].min() < 0.0 and v[:, 2].max() > 8.0 + ROAD_LIFT - DECK_DEPTH  # ground into the deck
+    # 13 piers fit 30 m apart; the one at x = 250 stands on road 2 and is left out
+    assert len(piers) == 12
+    # only the raised road gets a deck
+    deck = [v for v, f in mb.parts["bridge"] if len(v) > 8]
+    assert deck and all(v[:, 1].min() > 200.0 for v in deck)

@@ -44,7 +44,8 @@ class RoadClass:
     k_crest: float = setting(help="minimum K value of crest curves [m per % grade change]")
     k_sag: float = setting(help="minimum K value of sag curves")
     e_max: float = setting(help="maximum superelevation")
-    psd: Optional[float] = setting(help="passing sight distance [m]; unset: no passing logic (no centre line)",
+    psd: Optional[float] = setting(help="sight distance that marks a passing zone (broken centre line) [m]; "
+                                        "unset: no passing logic (no centre line)",
                                    example=300.0)
     pvi_spacing: float = setting(help="spacing of vertical intersection points [m]")
     smooth_sigma: float = setting(help="path smoothing before fitting [m]")
@@ -57,6 +58,9 @@ class RoadClass:
     priority: int = setting(help="higher = more important (junction priority, signs)")
     widening: bool = setting(help="curve widening")
     climbing_lanes: bool = setting(help="climbing lanes on long grades")
+    dual_max_slope: Optional[float] = setting(help="two lanes each way on a road whose mean terrain slope "
+                                                   "is below this; unset: never",
+                                              example=0.08)
     sign_lead: float = setting(help="warning sign distance before a hazard [m]")
 
     @property
@@ -67,23 +71,23 @@ class RoadClass:
 MAIN = RoadClass(
     name="main", design_speed=80.0, g_soft=0.04, g_max=0.07, r_min=250.0, r_desired=500.0,
     lane_width=3.5, shoulder_width=1.5, border_width=0.5, k_crest=26.0, k_sag=30.0,
-    e_max=0.07, psd=400.0, pvi_spacing=160.0, smooth_sigma=22.0, dp_tolerance=6.0,
+    e_max=0.07, psd=250.0, pvi_spacing=160.0, smooth_sigma=22.0, dp_tolerance=6.0,
     max_fit_deviation=14.0, route_step=30.0, route_radius=150.0, radial_approach=45.0, center_mark="broken",
-    priority=3, widening=False, climbing_lanes=True, sign_lead=150.0,
+    priority=3, widening=False, climbing_lanes=True, dual_max_slope=0.08, sign_lead=150.0,
 )
 SECONDARY = RoadClass(
     name="secondary", design_speed=60.0, g_soft=0.05, g_max=0.09, r_min=120.0, r_desired=260.0,
     lane_width=3.25, shoulder_width=1.0, border_width=0.5, k_crest=11.0, k_sag=18.0,
-    e_max=0.07, psd=300.0, pvi_spacing=110.0, smooth_sigma=14.0, dp_tolerance=4.0,
+    e_max=0.07, psd=180.0, pvi_spacing=110.0, smooth_sigma=14.0, dp_tolerance=4.0,
     max_fit_deviation=9.0, route_step=24.0, route_radius=90.0, radial_approach=32.0, center_mark="broken",
-    priority=2, widening=True, climbing_lanes=False, sign_lead=100.0,
+    priority=2, widening=True, climbing_lanes=False, dual_max_slope=None, sign_lead=100.0,
 )
 ACCESS = RoadClass(
     name="access", design_speed=40.0, g_soft=0.07, g_max=0.12, r_min=35.0, r_desired=90.0,
     lane_width=2.75, shoulder_width=0.5, border_width=0.3, k_crest=4.0, k_sag=7.0,
     e_max=0.05, psd=None, pvi_spacing=70.0, smooth_sigma=7.0, dp_tolerance=2.5,
     max_fit_deviation=5.0, route_step=16.0, route_radius=32.0, radial_approach=22.0, center_mark="none",
-    priority=1, widening=True, climbing_lanes=False, sign_lead=60.0,
+    priority=1, widening=True, climbing_lanes=False, dual_max_slope=None, sign_lead=60.0,
 )
 CLASSES = {c.name: c for c in (MAIN, SECONDARY, ACCESS)}
 
@@ -154,6 +158,9 @@ class DesignConfig:
     min_approach_angle_deg: float = setting(55.0, "smallest angle between roads meeting at a junction")
     bridge_clearance: float = setting(5.0, "fill higher than this above the ground becomes a bridge [m]")
     tunnel_cut_depth: float = setting(22.0, "cut deeper than this becomes a tunnel [m]")
+    tunnel_portal_depth: float = setting(10.0, "a tunnel runs on while the cut stays deeper than this [m]")
+    structure_budget: float = setting(0.05, "bridges (except over water and roads) and tunnels: at most this share "
+                                            "of the road length; the least needed become fills and cuts", ge=0)
 
 
 @dataclass(frozen=True)

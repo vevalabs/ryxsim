@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import numpy as np
-import shapely
 
 from ..terraform import FOREST, ROCK
 from .mesh import MeshBuilder, write_scene
@@ -18,10 +17,10 @@ def mesh_height(h, cell, x, y):
     return np.where(fx >= fy, ha + fx * (hb - ha) + fy * (hc - hb), ha + fy * (hd - ha) + fx * (hc - hd))
 
 
-def grid_mesh(terrain, h=None, holes=None):
-    """(vertices, triangles, keep) of the terrain grid with heights `h` (default terrain.h); `keep` is False
-    on the triangles inside `holes` (a shapely geometry, e.g. tunnel footprints). Triangles are CCW seen
-    from above, two per cell, split along the a-c diagonal (see mesh_height)."""
+def grid_mesh(terrain, h=None):
+    """(vertices, triangles, keep) of the terrain grid with heights `h` (default terrain.h); `keep` (all True)
+    is for the caller to drop triangles. Triangles are CCW seen from above, two per cell, split along the a-c
+    diagonal (see mesh_height)."""
     h = terrain.h if h is None else h
     ny, nx = h.shape
     c = terrain.cell
@@ -31,11 +30,7 @@ def grid_mesh(terrain, h=None, holes=None):
     a, b = idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel()
     cc, d = idx[1:, 1:].ravel(), idx[1:, :-1].ravel()
     tri = np.concatenate([np.stack([a, b, cc], 1), np.stack([a, cc, d], 1)])
-    keep = np.ones(len(tri), bool)
-    if holes is not None:
-        cen = verts[tri].mean(1)
-        keep &= ~shapely.contains_xy(holes, cen[:, 0], cen[:, 1])
-    return verts, tri, keep
+    return verts, tri, np.ones(len(tri), bool)
 
 
 def add_terrain(mb, terrain, mesh):

@@ -56,8 +56,8 @@ def test_crossing_roads_are_grade_separated(tmp_path):
     from ryxsim.config import Config
     from ryxsim.roads.pipeline import generate
 
-    # seed 5: one crossing the routing could not avoid, separated in the design stage
-    rep = generate(Config().updated(seed=5, export_previews=False, export_chrono=False), str(tmp_path),
+    # seed 15: one crossing the routing could not avoid, separated in the design stage
+    rep = generate(Config().updated(seed=15, export_previews=False, export_chrono=False), str(tmp_path),
                    log=lambda *a: None)
     res = rep["semantic"][CHECK]
     assert res["checked"] >= 1 and res["failed"] == 0

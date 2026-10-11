@@ -2,7 +2,8 @@
 
 A Chrono vehicle (an OpenX Assets car on its calibrated model, or one described by Chrono JSON files) starts on the
 right-lane path of one road of a scene exported by `ryxsim generate` (its chrono/ folder) and is driven by a
-Chrono driver's inputs. The road surface is the collision mesh; with `solid_ground` the terrain (and chassis) is too.
+Chrono driver's inputs. The road surface is the collision mesh; with `solid_ground` the terrain, tunnels, bridges
+(and chassis) are too.
 """
 import json
 import os
@@ -29,7 +30,7 @@ def add_scenery(sys, scene_dir, scene, furniture=True):
     body = chrono.ChBody()
     body.SetFixed(True)
     for m in scene["meshes"]:
-        if not furniture and not m["file"].startswith(("terrain_", "road_")):
+        if not furniture and not m["file"].startswith(("terrain_", "road_", "tunnel", "bridge")):
             continue
         shape = chrono.ChVisualShapeTriangleMesh()
         shape.SetMesh(load_mesh(os.path.join(scene_dir, m["file"])))

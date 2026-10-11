@@ -53,9 +53,8 @@ def passing_sight(road: Road, terrain, cfg, step=10.0):
     structs = road.bridges + road.tunnels
     allowed = {}
     for d in (1, -1):
-        se = s + d * cls.psd
-        valid = (se >= 0) & (se <= L)
-        se_c = np.clip(se, 0, L)
+        # past a road end the sightline is checked up to the end (junction approaches are solid anyway)
+        se_c = np.clip(s + d * cls.psd, 0, L)
         ss = s[:, None] + u[None, :] * (se_c - s)[:, None]
         x, y, _ = road.ref.eval(ss.ravel())
         x, y = x.reshape(ss.shape), y.reshape(ss.shape)
@@ -70,7 +69,7 @@ def passing_sight(road: Road, terrain, cfg, step=10.0):
         side = (terrain.cover_at(qx, qy) == FOREST) & (lat > cls.half_width + cfg.furniture.clear_zone)
         st = road.in_spans(ss, structs)
         blocked = ((ground & ~st) | side).any(axis=1)
-        allowed[d] = valid & ~blocked & ~road.in_spans(s, road.tunnels)
+        allowed[d] = ~blocked & ~road.in_spans(s, road.tunnels)
     return s, allowed
 
 
@@ -89,7 +88,8 @@ def passing_marks(road: Road, terrain, cfg):
         near |= s < 100
     if jend:
         near |= s > L - 100
-    climb = road.in_spans(s, road.climb["climbing_right"] + road.climb["climbing_left"])
+    # extra lanes: overtaking stays in their own direction, so the centre line is solid
+    climb = road.in_spans(s, road.climb["climbing_right"] + road.climb["climbing_left"] + road.climb.get("dual", []))
     for d in (1, -1):
         a = al[d] & ~near & ~climb
         for i, j in _runs(a):                          # short passing zones are not worth it
