@@ -1,0 +1,18 @@
+{
+  "Name": "Fiat Ducato (2014) 30 L1H1 130 MultiJet rack-pinion steering",
+  "Type": "Steering",
+  "Template": "RackPinion",
+
+  "Steering Link": {
+    "Mass": 1.889,
+    "COM": 0,
+    "Inertia": [ 0.138, 0.00009, 0.138 ],
+    "Radius": 0.03,
+    "Length": 1.1531
+  },
+
+  "Pinion": {
+    "Radius": 0.3,
+    "Maximum Angle (deg)": 25.0
+  }
+}

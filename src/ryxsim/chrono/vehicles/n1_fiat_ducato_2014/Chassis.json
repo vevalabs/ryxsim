@@ -1,0 +1,26 @@
+{
+  "Name": "Fiat Ducato (2014) 30 L1H1 130 MultiJet chassis",
+  "Type": "Chassis",
+  "Template": "RigidChassis",
+
+  "Components": [
+    {
+      "Centroidal Frame": {
+        "Location": [ 0.38, 0, 0.72 ],
+        "Orientation": [ 1, 0, 0, 0 ]
+      },
+      "Mass": 1752,
+      "Moments of Inertia": [ 880, 3026, 3067 ],
+      "Products of Inertia": [ 0, 0, 0 ],
+      "Void": false
+    }
+  ],
+
+  // Estimate: 0.4 m behind and 0.4 m above the OpenX Grp_Steering_Wheel (the asset's Grp_Eyepoint_0 is unset)
+  "Driver Position": {
+    "Location": [ 0.71, 0.554, 1.83 ],
+    "Orientation": [ 1, 0, 0, 0 ]
+  },
+
+  "Rear Connector Location": [ -2.50, 0, 0.45 ]
+}

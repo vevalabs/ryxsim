@@ -1,6 +1,6 @@
 """Vehicle-on-scene simulation core of `ryxsim drive` (needs PyChrono).
 
-A Chrono vehicle (a built-in model, an OpenX Assets car, or one described by Chrono JSON files) starts on the
+A Chrono vehicle (an OpenX Assets car on its calibrated model, or one described by Chrono JSON files) starts on the
 right-lane path of one road of a scene exported by `ryxsim generate` (its chrono/ folder) and is driven by a
 Chrono driver's inputs. The road surface is the collision mesh; with `solid_ground` the terrain (and chassis) is too.
 """
@@ -11,11 +11,9 @@ import numpy as np
 import pychrono as chrono
 import pychrono.vehicle as veh
 
-MODELS = {"sedan": veh.Sedan, "citybus": veh.CityBus, "hmmwv": veh.HMMWV_Full, "bmw": veh.BMW_E90,
-          "uaz": veh.UAZBUS, "man5t": veh.MAN_5t, "man7t": veh.MAN_7t, "man10t": veh.MAN_10t}   # built-in models
 OPENX_DIR = os.path.join(os.path.dirname(__file__), "vehicles")
-OPENX = ("audi-q7", "mini-countryman")   # OpenX Assets cars in OPENX_DIR/<name>/ (tools/openx_chrono.py)
-VEHICLES = (*MODELS, *OPENX, "json")
+OPENX = ("audi-q7", "mini-countryman", "fiat-ducato")   # OpenX Assets cars in OPENX_DIR/<name>/ (tools/openx_chrono.py)
+VEHICLES = (*OPENX, "json")
 
 
 def load_scene(scene_dir):
@@ -54,7 +52,7 @@ def vehicle_data_file(path):
 
 class JsonVehicle:
     """A wheeled vehicle from Chrono JSON files (vehicle, engine, transmission, tire), with the interface of
-    the built-in models that DriveSim and `drive` use (GetVehicle, GetSystem, Synchronize, Advance, ...)."""
+    Chrono's built-in models that DriveSim and `drive` use (GetVehicle, GetSystem, Synchronize, Advance, ...)."""
 
     def __init__(self, vehicle_file, engine_file, transmission_file, tire_file, init, solid_chassis, tire_step):
         v = veh.WheeledVehicle(vehicle_data_file(vehicle_file), chrono.ChContactMethod_NSC)
@@ -137,7 +135,7 @@ def add_openx_visuals(vehicle, folder, info):
 class DriveSim:
     STEP = 2e-3     # Chrono integration step [s]
 
-    def __init__(self, scene_dir, vehicle="sedan", road=None, solid_ground=False, furniture=True,
+    def __init__(self, scene_dir, vehicle="audi-q7", road=None, solid_ground=False, furniture=True,
                  vehicle_files=None):
         """`vehicle_files` = (vehicle, engine, transmission, tire) JSON files, for vehicle "json"."""
         if vehicle not in VEHICLES:
@@ -163,28 +161,14 @@ class DriveSim:
             car = JsonVehicle(*vehicle_files, init, solid_ground, tire_step=1e-3)
         elif vehicle in OPENX:
             folder = os.path.join(OPENX_DIR, vehicle)
-            with open(os.path.join(folder, "openx.json")) as fh:
+            with open(os.path.join(folder, "vehicle.json")) as fh:
                 info = json.load(fh)
             self.credits = (f"{info['name']} 3D model ({info['license']}):", *info["copyrights"])
             if "model" in info:         # a calibrated vehicle model of its own
                 car = model_vehicle(info["model"], init, solid_ground, tire_step=1e-3)
             else:                       # Chrono's Audi fitted by tools/openx_chrono.py
-                car = JsonVehicle(os.path.join(folder, "vehicle.json"), info["engine"], info["transmission"],
-                                  os.path.join(folder, "tire.json"), init, solid_ground, tire_step=1e-3)
-        else:
-            car = MODELS[vehicle]()
-            car.SetContactMethod(chrono.ChContactMethod_NSC)
-            car.SetChassisFixed(False)
-            car.SetInitPosition(init)
-            if vehicle == "hmmwv":     # the other models have a fixed engine, gearbox and driveline
-                car.SetEngineType(veh.EngineModelType_SIMPLE_MAP)
-                car.SetTransmissionType(veh.TransmissionModelType_AUTOMATIC_SIMPLE_MAP)
-                car.SetDriveType(veh.DrivelineTypeWV_AWD)
-            car.SetTireType(veh.TireModelType_TMEASY)
-            car.SetTireStepSize(1e-3)
-            if solid_ground:
-                car.SetChassisCollisionType(veh.CollisionType_PRIMITIVES)
-            car.Initialize()
+                car = JsonVehicle(os.path.join(folder, "audi_vehicle.json"), info["engine"], info["transmission"],
+                                  os.path.join(folder, "audi_tire.json"), init, solid_ground, tire_step=1e-3)
         mesh, primitives = chrono.VisualizationType_MESH, chrono.VisualizationType_PRIMITIVES
         if vehicle in OPENX:          # the glTF body and wheels replace the template's own visuals
             mesh = primitives = chrono.VisualizationType_NONE

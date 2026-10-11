@@ -1,0 +1,9 @@
+{
+  "name": "Fiat Ducato (2014) 30 L1H1 130 MultiJet Comfort-Matic",
+  "asset": "n1_fiat_ducato_2014",
+  "vehicle": "Vehicle.json",
+  "tire": "TMeasyTire.json",
+  "engine": "Engine.json",
+  "transmission": "Transmission.json",
+  "aerodynamics": { "cd": 0.31, "frontal_area": 4.08 }
+}

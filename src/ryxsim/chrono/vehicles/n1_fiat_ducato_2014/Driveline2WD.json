@@ -1,0 +1,22 @@
+{
+  "Name": "Fiat Ducato (2014) front-wheel drive driveline",
+  "Type": "Driveline",
+  "Template": "ShaftsDriveline2WD",
+
+  "Shaft Direction": {
+    "Motor Block": [ 1, 0, 0 ],
+    "Axle": [ 0, 1, 0 ]
+  },
+
+  "Shaft Inertia": {
+    "Driveshaft": 0.5,
+    "Differential Box": 0.6
+  },
+
+  // 1 / final drive ratio 4.222 (Comfort-Matic)
+  "Gear Ratio": {
+    "Conical Gear": 0.2369
+  },
+
+  "Axle Differential Locking Limit": 100
+}

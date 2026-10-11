@@ -1,0 +1,35 @@
+{
+  "Name": "Fiat Ducato (2014) 2.3 MultiJet II 130 engine",
+  "Type": "Engine",
+  "Template": "EngineSimpleMap",
+
+  // Fiat data: 96 kW at 3600 rpm, 320 N.m at 1800 rpm
+  "Maximal Engine Speed RPM": 4400,
+  // Crank torque x 0.90 lumped driveline efficiency: Chrono's shafts driveline is lossless.
+  // Crank curve [rpm, N.m]: -100:0 800:150 1000:190 1250:240 1500:290 1800:320 2600:320 3000:300 3600:255 4000:200 4400:80
+  "Map Full Throttle": [
+    [ -100, 0 ],
+    [ 800, 135 ],
+    [ 1000, 171 ],
+    [ 1250, 216 ],
+    [ 1500, 261 ],
+    [ 1800, 288 ],
+    [ 2600, 288 ],
+    [ 3000, 270 ],
+    [ 3600, 229.5 ],
+    [ 4000, 180 ],
+    [ 4400, 72 ]
+  ],
+  // Engine braking: the Q7 map scaled by displacement (2.3 / 3.0 l)
+  "Map Zero Throttle": [
+    [ -954.93, 0 ],
+    [ 0, 0 ],
+    [ 800, 0 ],
+    [ 1000, -69 ],
+    [ 2000, -69 ],
+    [ 3000, -77 ],
+    [ 4000, -88 ],
+    [ 4400, -100 ],
+    [ 5500, -107 ]
+  ]
+}

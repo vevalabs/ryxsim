@@ -9,9 +9,9 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Doğan Ulus <dogan.ulus@bogazici.edu.tr>"
 SPDX-License-Identifier = "MPL-2.0"
 
-# OpenX Assets models (see src/ryxsim/chrono/vehicles/README.md)
+# Audi Q7: OpenX Assets model m1_audi_q7_2015 (see src/ryxsim/chrono/vehicles/README.md)
 [[annotations]]
-path = ["src/ryxsim/chrono/vehicles/*/*.glb", "src/ryxsim/chrono/vehicles/*/openx.json"]
+path = ["src/ryxsim/chrono/vehicles/audi-q7/*.glb", "src/ryxsim/chrono/vehicles/audi-q7/vehicle.json"]
 precedence = "override"
 SPDX-FileCopyrightText = [
     "2025 Doğan Ulus <dogan.ulus@bogazici.edu.tr>",
@@ -19,26 +19,22 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "MPL-2.0 AND CC-BY-4.0"
 
-# Audi Q7 and MINI Countryman vehicle models from vehicle-models (their README.md in
-# src/ryxsim/chrono/vehicles/m1_*/); their suspensions and steering derive from Project Chrono's Audi, their
-# anti-roll bars from Chrono's generic vehicle (the Countryman's are the Q7's, scaled)
+# Mini Countryman: OpenX Assets model m1_mini_countryman_2016 (see src/ryxsim/chrono/vehicles/README.md)
 [[annotations]]
-path = ["src/ryxsim/chrono/vehicles/m1_*/DoubleWishbone*.json",
-        "src/ryxsim/chrono/vehicles/m1_*/RackPinion.json",
-        "src/ryxsim/chrono/vehicles/m1_*/AntirollBar*.json"]
+path = ["src/ryxsim/chrono/vehicles/mini-countryman/*.glb", "src/ryxsim/chrono/vehicles/mini-countryman/vehicle.json"]
 precedence = "override"
 SPDX-FileCopyrightText = [
-    "2016 Project Chrono Development Team",
-    "2026 Doğan Ulus <dogan.ulus@bogazici.edu.tr>",
-]
-SPDX-License-Identifier = "BSD-3-Clause"
-
-# Project Chrono's Audi vehicle and TMeasy tire, adapted by tools/openx_chrono.py
-[[annotations]]
-path = ["src/ryxsim/chrono/vehicles/*/vehicle.json", "src/ryxsim/chrono/vehicles/*/tire.json"]
-precedence = "override"
-SPDX-FileCopyrightText = [
-    "2016 Project Chrono Development Team",
     "2025 Doğan Ulus <dogan.ulus@bogazici.edu.tr>",
+    "2019 razor24 <https://sketchfab.com/razor24>",
 ]
-SPDX-License-Identifier = "BSD-3-Clause"
+SPDX-License-Identifier = "MPL-2.0 AND CC-BY-4.0"
+
+# Fiat Ducato: OpenX Assets model n1_fiat_ducato_2014 (see src/ryxsim/chrono/vehicles/README.md)
+[[annotations]]
+path = ["src/ryxsim/chrono/vehicles/fiat-ducato/*.glb", "src/ryxsim/chrono/vehicles/fiat-ducato/vehicle.json"]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2025 Doğan Ulus <dogan.ulus@bogazici.edu.tr>",
+    "2019 razor24 <https://sketchfab.com/razor24>",
+]
+SPDX-License-Identifier = "MPL-2.0 AND CC-BY-4.0"

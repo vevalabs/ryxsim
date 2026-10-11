@@ -1,0 +1,38 @@
+{
+  "Name": "Fiat Ducato (2014) 6-speed Comfort-Matic",
+  "Type": "Transmission",
+  "Template": "AutomaticTransmissionShafts",
+
+  "Transmission Block Inertia": 10.5,
+  "Input Shaft Inertia": 0.3,
+  "Motorshaft Inertia": 0.4,
+  "Driveshaft Inertia": 0.5,
+
+  // Comfort-Matic is an automated single-plate clutch, not a torque converter. Stand-in: a coupling that slips
+  // the engine at about 1800 rpm at full torque when starting off (capacity factor in (rad/s)/sqrt(N.m)),
+  // locks up as the speed ratio nears 1, and does not multiply torque.
+  "Torque Converter": {
+    "Capacity Factor Map": [
+      [ 0.00, 11.1 ],
+      [ 0.50, 11.1 ],
+      [ 0.80, 14.0 ],
+      [ 0.90, 20.0 ],
+      [ 0.95, 40.0 ],
+      [ 1.00, 80.0 ]
+    ],
+    "Torque Ratio Map": [
+      [ 0.00, 1.0 ],
+      [ 1.00, 1.0 ]
+    ]
+  },
+
+  // Chrono ratios are output/input: 1 / (4.167 2.350 1.462 0.955 0.695 0.552), R 4.083
+  // Shift latency: the automated clutch interrupts the drive for each shift.
+  "Gear Box": {
+    "Forward Gear Ratios": [ 0.24, 0.4255, 0.684, 1.0471, 1.4388, 1.8116 ],
+    "Reverse Gear Ratio": -0.2449,
+    "Upshift RPM": 3900,
+    "Downshift RPM": 1400,
+    "Shift Latency": 0.6
+  }
+}

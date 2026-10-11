@@ -1,0 +1,67 @@
+{
+  "vehicle": "Fiat Ducato Kastenwagen 30 L1H1 130 MultiJet (96 kW), Euro 5+, Comfort-Matic",
+  "source": {
+    "title": "Technische Daten – Der neue Fiat Ducato Warentransport (Fiat Professional, Euro 5+ range launched 2014)",
+    "publisher": "Fiat Professional (Fiat Chrysler Automobiles), copy hosted by a dealer",
+    "url": "https://www.lauer-suewer.com/images/Marken/Fiat-Professional/Technische-Daten/ducato-waren.pdf"
+  },
+  "dimensions": {
+    "length_m": 4.963,
+    "width_excl_mirrors_m": 2.050,
+    "height_m": 2.254,
+    "wheelbase_m": 3.000,
+    "track_front_m": 1.810,
+    "track_rear_m": 1.790
+  },
+  "mass": {
+    "unladen_eu_incl_driver_kg": 1860,
+    "gross_kg": 3000,
+    "axle_load_limit_front_kg": 1630,
+    "axle_load_limit_rear_kg": 1650,
+    "note": "Fiat: ready to drive with driver, fuel, spare wheel, tools and accessories. ADAC lists 1935 kg (EU)."
+  },
+  "aerodynamics": {
+    "cd": 0.31,
+    "frontal_area_m2": 4.08,
+    "sources": [
+      {
+        "value": "cd",
+        "title": "Fiat Ducato (2011-2014) used car review",
+        "publisher": "RAC",
+        "url": "https://www.rac.co.uk/drive/car-reviews/fiat/ducato/ducato-2011-2014/"
+      },
+      {
+        "value": "frontal_area_m2",
+        "title": "Projected area of the OpenX n1_fiat_ducato_2014 body mesh, mirrors included"
+      }
+    ]
+  },
+  "powertrain": {
+    "power_kw": 96,
+    "power_rpm": [3600, 3600],
+    "torque_nm": 320,
+    "torque_rpm": [1800, 1800],
+    "gear_ratios": [4.167, 2.350, 1.462, 0.955, 0.695, 0.552],
+    "reverse_ratio": 4.083,
+    "final_drive": 4.222,
+    "gearbox": "Comfort-Matic 6-speed automated manual (the 6-speed manual has 3.727 1.952 1.290 0.875 0.673 0.585, final drive 4.933)"
+  },
+  "chassis": {
+    "turning_circle_m": 11.4,
+    "tires_basic": "215/70 R15C"
+  },
+  "performance": {
+    "top_speed_kmh": 155,
+    "accel_0_100_kmh_s": null
+  },
+  "braking": {
+    "xoma_max_deceleration": 7.0,
+    "sources": [
+      {
+        "value": "xoma_max_deceleration",
+        "title": "OpenX asset n1_fiat_ducato_2014.xoma performance.maxDeceleration",
+        "publisher": "vevalabs/openx-assets 20250821"
+      }
+    ]
+  }
+}

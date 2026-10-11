@@ -180,11 +180,9 @@ class ExportConfig:
 @dataclass(frozen=True)
 class DriveConfig:
     """`ryxsim drive` (needs the optional PyChrono)"""
-    vehicle: str = setting("sedan", "bmw = BMW E90, uaz = UAZ bus, man5t/7t/10t = MAN trucks (2/3/4 axles); "
-                                     "audi-q7, mini-countryman = OpenX Assets cars (--vis vsg); "
-                                     "json = the Chrono JSON files below",
-                           choices=("sedan", "citybus", "hmmwv", "bmw", "uaz", "man5t", "man7t", "man10t",
-                                    "audi-q7", "mini-countryman", "json"))
+    vehicle: str = setting("audi-q7", "audi-q7, mini-countryman, fiat-ducato = OpenX Assets vehicles on "
+                                       "calibrated models (--vis vsg); json = the Chrono JSON files below",
+                           choices=("audi-q7", "mini-countryman", "fiat-ducato", "json"))
     vehicle_file: Optional[str] = setting(None, "--vehicle json: Chrono WheeledVehicle JSON (a path, or relative to "
                                                 "Chrono's vehicle data folder)", example="audi/json/audi_Vehicle.json")
     engine_file: Optional[str] = setting(None, "--vehicle json: engine JSON",

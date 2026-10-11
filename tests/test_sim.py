@@ -15,7 +15,7 @@ AUDI = ("audi/json/audi_Vehicle.json", "audi/json/audi_EngineSimpleMap.json",
         "audi/json/audi_AutomaticTransmissionSimpleMap.json", "audi/json/audi_TMeasyTire.json")
 
 
-@pytest.mark.parametrize("vehicle", ["bmw", "uaz", "man5t", "man7t", "man10t", "audi-q7", "mini-countryman"])
+@pytest.mark.parametrize("vehicle", ["audi-q7", "mini-countryman", "fiat-ducato"])
 def test_cli_drives_each_vehicle(small_scene, capsys, vehicle):
     from ryxsim.cli import main
 
@@ -65,7 +65,7 @@ def test_audi_q7_is_its_calibrated_model(small_scene):
     assert abs(sim.vehicle.GetMass() - 2135) < 1                       # Audi's unladen mass, driver included
     assert sim.vehicle.GetDriveline().GetNumDrivenAxles() == 2
     assert veh.GetVehicleDataPath() == data                            # restored for the other vehicles
-    DriveSim(small_scene[2], "sedan", furniture=False)
+    DriveSim(small_scene[2], "json", furniture=False, vehicle_files=AUDI)   # names files in Chrono's data
 
 
 def test_mini_countryman_is_its_calibrated_model(small_scene):
@@ -74,6 +74,16 @@ def test_mini_countryman_is_its_calibrated_model(small_scene):
     sim = DriveSim(small_scene[2], "mini-countryman", furniture=False)
     assert abs(sim.vehicle.GetMass() - 1650) < 1                       # BMW's unladen mass, driver included
     assert sim.vehicle.GetDriveline().GetNumDrivenAxles() == 2
+
+
+def test_fiat_ducato_is_its_calibrated_model(small_scene):
+    from ryxsim.chrono.sim import DriveSim
+
+    sim = DriveSim(small_scene[2], "fiat-ducato", furniture=False)
+    assert abs(sim.vehicle.GetMass() - 1860) < 1                       # Fiat's unladen mass, driver included
+    assert sim.vehicle.GetDriveline().GetNumDrivenAxles() == 1          # front-wheel drive
+    box = sim.body_box
+    assert 4.9 < box.max.x - box.min.x < 5.1 and 2.2 < box.max.z - box.min.z < 2.3
 
 
 def test_cli_drives_a_json_vehicle(small_scene, capsys):

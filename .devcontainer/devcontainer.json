@@ -38,7 +38,8 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "Anthropic.claude-code",
-        "MatteoRagni.vscode-opendrive-viewer"
+        "MatteoRagni.vscode-opendrive-viewer",
+        "tamasfe.even-better-toml"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/opt/conda/envs/ryxsim/bin/python"

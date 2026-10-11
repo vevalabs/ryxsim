@@ -1,4 +1,4 @@
-"""Drive a vehicle (a sedan, city bus, HMMWV, BMW E90, UAZ bus, MAN truck or a Chrono JSON vehicle) through a
+"""Drive a vehicle (an Audi Q7, a MINI Countryman, a Fiat Ducato van or a Chrono JSON vehicle) through a
 generated scene in Project Chrono.
 
 Chrono has no OpenDRIVE reader, so the scene is driven from its OBJ meshes + lane paths

@@ -5,10 +5,10 @@
 Chrono moves a visual shape with the body it is attached to, and the wheels of a Chrono vehicle are bodies of
 their own (the spindles). So the glTF is split into the body without wheels (chassis.glb) and one file per
 wheel (wheel_<axle>_<side>.glb, centred on its hub, keeping its own mirroring); the glTF frame (y up) is kept.
-The dynamics are Chrono's Audi JSON vehicle with the axles moved to the model's wheel centres (vehicle.json)
-and its TMeasy tire resized to the model's wheels (tire.json), or, with --model NAME, the calibrated vehicle
+The dynamics are Chrono's Audi JSON vehicle with the axles moved to the model's wheel centres (audi_vehicle.json)
+and its TMeasy tire resized to the model's wheels (audi_tire.json), or, with --model NAME, the calibrated vehicle
 model in the folder NAME next to <outdir> (vehicle-models layout: model.json and Chrono JSON files).
-openx.json holds the wheel centres (glTF frame), the body's bounding box (the .xoma's: x forward, z up, from
+vehicle.json holds the wheel centres (glTF frame), the body's bounding box (the .xoma's: x forward, z up, from
 the ground), the credits and the dynamics.
 Only the standard library is used (PyChrono only to find Chrono's vehicle data when no folder is given).
 """
@@ -172,7 +172,7 @@ def convert(glb, xoma, outdir, data=None, model=None):
     roots = gltf["scenes"][gltf.get("scene", 0)]["nodes"]
     write_glb(os.path.join(outdir, "chassis.glb"), *subset(gltf, binary, body, roots))
 
-    # wheels: each subtree on its own, its parents' translation (the hub) moved to openx.json
+    # wheels: each subtree on its own, its parents' translation (the hub) moved to vehicle.json
     centres = {}
     for key, i in sorted(wheels.items()):
         x = y = z = 0.0
@@ -201,14 +201,14 @@ def convert(glb, xoma, outdir, data=None, model=None):
         info["engine"] = TEMPLATE + "audi_EngineSimpleMap.json"
         info["transmission"] = TEMPLATE + "audi_AutomaticTransmissionSimpleMap.json"
         fit_audi(glb, outdir, data, centres, radius, width)
-    with open(os.path.join(outdir, "openx.json"), "w") as fh:
+    with open(os.path.join(outdir, "vehicle.json"), "w") as fh:
         json.dump(info, fh, indent=2)
         fh.write("\n")
     return info
 
 
 def fit_audi(glb, outdir, data, centres, radius, width):
-    """vehicle.json and tire.json: Chrono's Audi with its axles at the wheel centres and the tire resized."""
+    """audi_vehicle.json and audi_tire.json: Chrono's Audi with its axles at the wheel centres and the tire resized."""
     front = [centres["0_0"][0], centres["0_1"][0]]
     rear = [centres["1_0"][0], centres["1_1"][0]]
     axle_x = (round(sum(front) / 2, 4), round(sum(rear) / 2, 4))
@@ -219,7 +219,7 @@ def fit_audi(glb, outdir, data, centres, radius, width):
         axle["Suspension Location"][0] = x
     vehicle["Steering Subsystems"][0]["Location"][0] = round(axle_x[0] - (AXLE_X[0] - STEERING_X), 4)
     vehicle["Wheelbase"] = round(axle_x[0] - axle_x[1], 4)
-    with open(os.path.join(outdir, "vehicle.json"), "w") as fh:
+    with open(os.path.join(outdir, "audi_vehicle.json"), "w") as fh:
         json.dump(vehicle, fh, indent=2)
         fh.write("\n")
 
@@ -227,7 +227,7 @@ def fit_audi(glb, outdir, data, centres, radius, width):
     tire["Name"] = vehicle["Name"] + " TMeasy tire"
     tire["Design"]["Unloaded Radius [m]"] = radius
     tire["Design"]["Width [m]"] = width
-    with open(os.path.join(outdir, "tire.json"), "w") as fh:
+    with open(os.path.join(outdir, "audi_tire.json"), "w") as fh:
         json.dump(tire, fh, indent=2)
         fh.write("\n")
 

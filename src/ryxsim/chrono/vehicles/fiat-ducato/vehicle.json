@@ -1,0 +1,48 @@
+{
+  "name": "Fiat Ducato",
+  "source": "n1_fiat_ducato_2014.glb",
+  "license": "MPL-2.0 AND CC-BY-4.0",
+  "copyrights": [
+    "(c) 2025 Dogan Ulus <dogan.ulus@bogazici.edu.tr>",
+    "(c) 2019 razor24 <https://sketchfab.com/razor24>, licensed under CC-BY-4.0"
+  ],
+  "bounding_box": {
+    "x": [
+      -2.4996,
+      2.4996
+    ],
+    "y": [
+      -1.2538,
+      1.2538
+    ],
+    "z": [
+      0.0,
+      2.2452
+    ]
+  },
+  "wheels": {
+    "0_0": [
+      1.5421,
+      0.3504,
+      0.8981
+    ],
+    "0_1": [
+      1.5421,
+      0.3504,
+      -0.8981
+    ],
+    "1_0": [
+      -1.4604,
+      0.3504,
+      0.8981
+    ],
+    "1_1": [
+      -1.4604,
+      0.3504,
+      -0.8981
+    ]
+  },
+  "wheel_radius": 0.3504,
+  "wheel_width": 0.2634,
+  "model": "n1_fiat_ducato_2014"
+}

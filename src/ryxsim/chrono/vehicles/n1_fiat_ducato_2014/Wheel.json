@@ -1,0 +1,14 @@
+{
+  "Name": "Fiat Ducato (2014) 30 L1H1 130 MultiJet wheel",
+  "Type": "Wheel",
+  "Template": "Wheel",
+
+  "Mass": 9.0,
+  "Inertia": [ 0.15, 0.25, 0.15 ],
+
+  // Primitive visualization only; mesh visualization uses the OpenX GLB parts.
+  "Visualization": {
+    "Radius": 0.1905,
+    "Width": 0.215
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "Name": "Fiat Ducato (2014) 30 L1H1 130 MultiJet rear brake",
+  "Type": "Brake",
+  "Template": "BrakeSimple",
+
+  "Maximum Torque": 450
+}
