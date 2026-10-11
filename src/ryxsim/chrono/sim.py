@@ -1,8 +1,8 @@
 """Vehicle-on-scene simulation core of `ryxsim drive` (needs PyChrono).
 
-A Chrono vehicle (sedan, city bus or HMMWV) starts on the right-lane path of one road of a scene
-exported by `ryxsim generate` (its chrono/ folder) and is driven by a Chrono driver's inputs. The road
-surface is the collision mesh; with `solid_ground` the terrain (and chassis) is too.
+A Chrono vehicle (a built-in model, or one described by Chrono JSON files) starts on the right-lane path of
+one road of a scene exported by `ryxsim generate` (its chrono/ folder) and is driven by a Chrono driver's
+inputs. The road surface is the collision mesh; with `solid_ground` the terrain (and chassis) is too.
 """
 import json
 import os
@@ -11,7 +11,9 @@ import numpy as np
 import pychrono as chrono
 import pychrono.vehicle as veh
 
-VEHICLES = ("sedan", "citybus", "hmmwv")
+MODELS = {"sedan": veh.Sedan, "citybus": veh.CityBus, "hmmwv": veh.HMMWV_Full, "bmw": veh.BMW_E90,
+          "uaz": veh.UAZBUS, "man5t": veh.MAN_5t, "man7t": veh.MAN_7t, "man10t": veh.MAN_10t}   # built-in models
+VEHICLES = (*MODELS, "json")
 
 
 def load_scene(scene_dir):
@@ -38,12 +40,51 @@ def add_scenery(sys, scene_dir, scene, furniture=True):
     return body
 
 
+def vehicle_data_file(path):
+    """`path`, or the file of that name in Chrono's vehicle data folder (where the files a JSON vehicle names are)."""
+    if os.path.isfile(path):
+        return path
+    found = veh.GetVehicleDataFile(path)
+    if not os.path.isfile(found):
+        raise ValueError(f"{path}: no such file (nor in Chrono's vehicle data, {veh.GetVehicleDataPath()})")
+    return found
+
+
+class JsonVehicle:
+    """A wheeled vehicle from Chrono JSON files (vehicle, engine, transmission, tire), with the interface of
+    the built-in models that DriveSim and `drive` use (GetVehicle, GetSystem, Synchronize, Advance, ...)."""
+
+    def __init__(self, vehicle_file, engine_file, transmission_file, tire_file, init, solid_chassis, tire_step):
+        v = veh.WheeledVehicle(vehicle_data_file(vehicle_file), chrono.ChContactMethod_NSC)
+        v.Initialize(init)
+        v.SetChassisCollide(solid_chassis)
+        v.InitializePowertrain(veh.ChPowertrainAssembly(veh.ReadEngineJSON(vehicle_data_file(engine_file)),
+                                                        veh.ReadTransmissionJSON(vehicle_data_file(transmission_file))))
+        tire_file = vehicle_data_file(tire_file)
+        for axle in v.GetAxles():
+            for wheel in axle.GetWheels():
+                tire = veh.ReadTireJSON(tire_file)
+                tire.SetStepsize(tire_step)
+                v.InitializeTire(tire, wheel, chrono.VisualizationType_MESH)
+        self.vehicle = v
+
+    def GetVehicle(self):
+        return self.vehicle
+
+    def __getattr__(self, name):   # GetSystem, Synchronize, Advance, Set*VisualizationType: the vehicle's own
+        return getattr(self.vehicle, name)
+
+
 class DriveSim:
     STEP = 2e-3     # Chrono integration step [s]
 
-    def __init__(self, scene_dir, vehicle="sedan", road=None, solid_ground=False, furniture=True):
+    def __init__(self, scene_dir, vehicle="sedan", road=None, solid_ground=False, furniture=True,
+                 vehicle_files=None):
+        """`vehicle_files` = (vehicle, engine, transmission, tire) JSON files, for vehicle "json"."""
         if vehicle not in VEHICLES:
             raise ValueError(f"vehicle must be one of {VEHICLES}, got {vehicle!r}")
+        if vehicle == "json" and (vehicle_files is None or None in vehicle_files):
+            raise ValueError("--vehicle json needs --vehicle-file, --engine-file, --transmission-file and --tire-file")
         self.scene_dir, self.scene = scene_dir, load_scene(scene_dir)
         paths = {p["road"]: p for p in self.scene["paths"]}
         if not paths:
@@ -54,22 +95,26 @@ class DriveSim:
 
         # vehicle at the start of the right-lane path, facing +s
         x0, y0, z0 = self.route["start"]
-        car = {"sedan": veh.Sedan, "citybus": veh.CityBus, "hmmwv": veh.HMMWV_Full}[vehicle]()
-        car.SetContactMethod(chrono.ChContactMethod_NSC)
-        car.SetChassisFixed(False)
-        car.SetInitPosition(chrono.ChCoordsysd(chrono.ChVector3d(x0, y0, z0),   # path is 0.5 m above the road
-                                               chrono.QuatFromAngleZ(self.route["heading"])))
-        if vehicle == "hmmwv":     # sedan and bus have a fixed simple-map engine, automatic gearbox and 2WD
-            car.SetEngineType(veh.EngineModelType_SIMPLE_MAP)
-            car.SetTransmissionType(veh.TransmissionModelType_AUTOMATIC_SIMPLE_MAP)
-            car.SetDriveType(veh.DrivelineTypeWV_AWD)
-        car.SetTireType(veh.TireModelType_TMEASY)
-        car.SetTireStepSize(1e-3)
-        if solid_ground:
-            # tires only see the ground *below* their wheel centre, so without a solid chassis a crash
-            # into a bank sinks the wheels into the slope and the vehicle drops through the terrain
-            car.SetChassisCollisionType(veh.CollisionType_PRIMITIVES)
-        car.Initialize()
+        init = chrono.ChCoordsysd(chrono.ChVector3d(x0, y0, z0),   # path is 0.5 m above the road
+                                  chrono.QuatFromAngleZ(self.route["heading"]))
+        # tires only see the ground *below* their wheel centre, so without a solid chassis a crash
+        # into a bank sinks the wheels into the slope and the vehicle drops through the terrain
+        if vehicle == "json":
+            car = JsonVehicle(*vehicle_files, init, solid_ground, tire_step=1e-3)
+        else:
+            car = MODELS[vehicle]()
+            car.SetContactMethod(chrono.ChContactMethod_NSC)
+            car.SetChassisFixed(False)
+            car.SetInitPosition(init)
+            if vehicle == "hmmwv":     # the other models have a fixed engine, gearbox and driveline
+                car.SetEngineType(veh.EngineModelType_SIMPLE_MAP)
+                car.SetTransmissionType(veh.TransmissionModelType_AUTOMATIC_SIMPLE_MAP)
+                car.SetDriveType(veh.DrivelineTypeWV_AWD)
+            car.SetTireType(veh.TireModelType_TMEASY)
+            car.SetTireStepSize(1e-3)
+            if solid_ground:
+                car.SetChassisCollisionType(veh.CollisionType_PRIMITIVES)
+            car.Initialize()
         car.SetChassisVisualizationType(chrono.VisualizationType_MESH)
         car.SetSuspensionVisualizationType(chrono.VisualizationType_PRIMITIVES)
         car.SetSteeringVisualizationType(chrono.VisualizationType_PRIMITIVES)

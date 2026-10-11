@@ -1,4 +1,5 @@
-"""Drive a sedan (or a city bus or an HMMWV) through a generated scene in Project Chrono.
+"""Drive a vehicle (a sedan, city bus, HMMWV, BMW E90, UAZ bus, MAN truck or a Chrono JSON vehicle) through a
+generated scene in Project Chrono.
 
 Chrono has no OpenDRIVE reader, so the scene is driven from its OBJ meshes + lane paths
 (the chrono/ folder `ryxsim generate` writes). Give a road hash, or the scene options of
@@ -73,7 +74,8 @@ def main(s, a):
         return
     # off-road the terrain is solid; the chassis then collides with it too
     sim = DriveSim(a.scene_dir, dr.vehicle, dr.road, solid_ground=dr.terrain_collision or a.manual,
-                   furniture=dr.furniture)
+                   furniture=dr.furniture,
+                   vehicle_files=(dr.vehicle_file, dr.engine_file, dr.transmission_file, dr.tire_file))
     car, route, path, pts = sim.car, sim.route, sim.path, sim.pts
     print(f"{scene['tag']}: {'starting on' if a.manual else 'following'} road {route['road']} "
           f"({route['class']}, {route['length']} m)")

@@ -26,7 +26,15 @@ Drive a scene in Project Chrono (the `drive` command is only offered when PyChro
 
 ```bash
 ryxsim drive <road hash> --road 2    # --vis none for headless, --manual for W/S/A/D
+ryxsim drive <road hash> --vehicle man10t   # sedan, citybus, hmmwv, bmw, uaz, man5t, man7t, man10t
+ryxsim drive <road hash> --vehicle json \
+  --vehicle-file audi/json/audi_Vehicle.json --engine-file audi/json/audi_EngineSimpleMap.json \
+  --transmission-file audi/json/audi_AutomaticTransmissionSimpleMap.json --tire-file audi/json/audi_TMeasyTire.json
 ```
+
+A `json` vehicle is any Chrono `WheeledVehicle` JSON with an engine, a transmission and a tire JSON; a path
+that is not a file is looked up in Chrono's vehicle data folder, which is also where the vehicle JSON's own
+references are resolved.
 
 A terrain folder holds `elevation.tif`, `landcover.tif`, `realism.json`, `terrain.png` and the Chrono meshes
 (`terrain_chrono/`); a road folder holds `scene.xodr` (ASAM OpenDRIVE 1.8), `report.json`, `plan.png`,

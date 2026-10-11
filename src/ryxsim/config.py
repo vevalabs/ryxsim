@@ -180,7 +180,17 @@ class ExportConfig:
 @dataclass(frozen=True)
 class DriveConfig:
     """`ryxsim drive` (needs the optional PyChrono)"""
-    vehicle: str = setting("sedan", choices=("sedan", "citybus", "hmmwv"))
+    vehicle: str = setting("sedan", "bmw = BMW E90, uaz = UAZ bus, man5t/7t/10t = MAN trucks (2/3/4 axles); "
+                                     "json = the Chrono JSON files below",
+                           choices=("sedan", "citybus", "hmmwv", "bmw", "uaz", "man5t", "man7t", "man10t", "json"))
+    vehicle_file: Optional[str] = setting(None, "--vehicle json: Chrono WheeledVehicle JSON (a path, or relative to "
+                                                "Chrono's vehicle data folder)", example="audi/json/audi_Vehicle.json")
+    engine_file: Optional[str] = setting(None, "--vehicle json: engine JSON",
+                                         example="audi/json/audi_EngineSimpleMap.json")
+    transmission_file: Optional[str] = setting(None, "--vehicle json: transmission JSON",
+                                               example="audi/json/audi_AutomaticTransmissionSimpleMap.json")
+    tire_file: Optional[str] = setting(None, "--vehicle json: tire JSON (all wheels)",
+                                       example="audi/json/audi_TMeasyTire.json")
     road: Optional[int] = setting(None, "road to follow; default: the longest main road", example=1)
     speed: float = setting(15.0, "maximum speed [m/s]", gt=0)
     vis: str = setting("irr", "none = headless", choices=("irr", "vsg", "none"))
