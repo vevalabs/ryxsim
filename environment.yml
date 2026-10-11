@@ -1,0 +1,16 @@
+# conda env create -f environment.yml && conda activate ryxsim
+name: ryxsim
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pytest
+  - numpy
+  - scipy
+  - shapely>=2
+  - matplotlib
+  - rasterio
+  - projectchrono::pychrono=10.0.0
+  - pip:
+      - -e .

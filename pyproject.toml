@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ryxsim"
+version = "0.1.0"
+description = "Procedural terrain and road network generator with ASAM OpenDRIVE and Project Chrono export"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Doğan Ulus" }]
+keywords = ["procedural generation", "terrain", "road network", "OpenDRIVE", "Project Chrono", "simulation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy", "scipy", "shapely>=2", "matplotlib", "rasterio"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/vevalabs/ryxsim"
+Issues = "https://github.com/vevalabs/ryxsim/issues"
+
+[project.scripts]
+ryxsim = "ryxsim.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: generates a full-size tile (deselect with -m 'not slow')"]

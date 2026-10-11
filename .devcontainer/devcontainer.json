@@ -1,0 +1,48 @@
+{
+  "name": "ryxsim",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "runArgs": [
+    "--net=host",
+    "--ipc=host",
+    "--device=/dev/dri",
+    "--cap-add=SYS_PTRACE"
+  ],
+  "hostRequirements": {
+    "gpu": "optional"
+  },
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}",
+    "XDG_RUNTIME_DIR": "/tmp/xdg-runtime",
+    "XAUTHORITY": "/tmp/ryxsim-x11/Xauthority",
+    "QT_X11_NO_MITSHM": "1",
+    "NVIDIA_DRIVER_CAPABILITIES": "all"
+  },
+  "remoteEnv": {
+    "PATH": "/opt/conda/envs/ryxsim/bin:${containerEnv:PATH}"
+  },
+  "mounts": [
+    "source=/tmp,target=/tmp,type=bind",
+    "source=${localEnv:XDG_RUNTIME_DIR}/ryxsim-x11,target=/tmp/ryxsim-x11,type=bind",
+    "source=${localEnv:XDG_RUNTIME_DIR}/${localEnv:WAYLAND_DISPLAY},target=/tmp/xdg-runtime/${localEnv:WAYLAND_DISPLAY},type=bind"
+  ],
+  "initializeCommand": "bash .devcontainer/setup-x11-auth.sh",
+  "onCreateCommand": "bash .devcontainer/setup-gpu.sh && conda env update --name ryxsim --file environment.yml",
+  "postStartCommand": "bash .devcontainer/setup-gpu.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "Anthropic.claude-code",
+        "MatteoRagni.vscode-opendrive-viewer"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/conda/envs/ryxsim/bin/python"
+      }
+    }
+  }
+}
